@@ -18,6 +18,7 @@ This folder provides the **8:1 dual-disc cycloidal output stage (`stage2_8to1/`)
 - **Housing Adapter Plate:** Print or machine a 10–12 mm stepped adapter ring bolting the 60 mm planetary flange (`4× M5`) to Stage 2's Ø120 mm input end plate (`6× M4` on Ø114 BCD).
 
 ## NEMA-23-Style Ø8.0 mm Output Shaft Hub
+- **3D-Printable NEMA 23 Drop-In Output Faceplate (zero supports — `57.2²`, `4× M5`, `Ø38` pilot, `608-2RS`):** [`nema23_output_faceplate.stl`](interstage_parts/nema23_output_faceplate.stl) · [`.step`](interstage_parts/nema23_output_faceplate.step)
 - **3D-Printable Output Adapter (zero supports):** [`output_8mm_shaft_adapter.stl`](interstage_parts/output_8mm_shaft_adapter.stl) · [`.step`](interstage_parts/output_8mm_shaft_adapter.step)
 - **Hardened Steel Ø8.0 mm Output Shaft Reference:** [`output_8mm_steel_shaft.step`](interstage_parts/output_8mm_steel_shaft.step)
 - **Print & Steel-Shaft Safety Guide:** [`../INTERSTAGE_ASSEMBLY_GUIDE.md`](../INTERSTAGE_ASSEMBLY_GUIDE.md)
