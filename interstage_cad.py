@@ -215,6 +215,136 @@ def build_interstage_shaft_coupler(stage2_rot_deg: float = STAGE2_ROT_DEG) -> cq
     return body
 
 
+from cycloidgen.analysis.bearings import pin_shank_diameter
+from cycloidgen.export.solid import _add_shoulders, _break_edges, _lips, _round_inside
+
+
+def output_dowel_length(spec: GearSpec, has_bridge: bool = False) -> tuple[float, float]:
+    """Return (standard DIN 6325 length mm, z_start in stage local coords) for separate hardened steel output dowels.
+    Stage local frame: carrier plate is Z = [-CARRIER_DROP - flange_t, -CARRIER_DROP] = [-7.0, -1.0].
+    Output end plate sits behind carrier at Z = -7.0 (prevents downward pin migration).
+    """
+    if has_bridge:
+        # Stage 2 (disc stack Z = 0..49, recessed bridge Z = 49.3..54.1, input_plate ceiling Z = 54.5):
+        # Standard Ø8 x 60 mm DIN 6325 hardened steel dowel: Z = -6.5 .. +53.5
+        # (5.5 mm socket engagement in carrier + 49 mm discs + 4.2 mm engagement in front support bridge!)
+        return 60.0, -6.5
+    # Stage 1 (4:1 disc stack Z = 0..25 -> Ø8x30 mm at Z=-6.0..+24.0; 5:1 Z = 0..29 -> Ø8x35 mm at Z=-6.5..+28.5)
+    if spec.barrel_top <= 26.0:
+        return 30.0, -6.0
+    return 35.0, -6.5
+
+
+def build_socketed_output_flange(
+    spec: GearSpec,
+    placements: tuple = (),
+    bores=None,
+    pin_clearance: float = 0.05,
+) -> cq.Workplane:
+    """3D-printable output carrier plate + hub WITHOUT integral plastic pins.
+    Replaces cycloidgen's fused plastic pins with precision through-sockets (shank + pin_clearance)
+    for separate hardened DIN 6325 steel dowel pins. Prints flat on Z=0 (plate top down) with ZERO supports!
+    """
+    plate_r = spec.carrier_radius
+    t = spec.output_flange_thickness
+    shank = pin_shank_diameter(placements, "bearing_output_pins", spec.output_pin_diameter)
+    bores = bores or seat_bores(spec)
+    bore = bores.hub
+
+    plate = cq.Workplane("XY").circle(plate_r).extrude(-t)
+    hub = (
+        cq.Workplane("XY").workplane(offset=-t)
+        .circle(spec.hub_diameter / 2.0)
+        .extrude(-(spec.housing_plate_thickness + spec.boss_protrusion))
+    )
+    body = plate.union(hub)
+
+    # Center bore + bearing shoulders (identical to cycloidgen.export.solid.output_flange)
+    body = body.faces("<Z").workplane().circle(bore / 2.0).cutThruAll()
+    body = _add_shoulders(body, spec, bores.shoulders, "output_flange")
+
+    # Precision sockets for separate hardened steel dowel pins (through the 6 mm carrier plate)
+    pin_r = (shank + pin_clearance) / 2.0
+    pin_holes = (
+        cq.Workplane("XY").workplane(offset=1.0)
+        .polarArray(spec.output_bolt_circle_radius, 0, 360, spec.output_pin_count)
+        .circle(pin_r)
+        .extrude(-(t + 2.0))
+    )
+    body = body.cut(pin_holes)
+
+    radii = [plate_r, bore / 2.0, spec.hub_diameter / 2.0, *_lips(bores.shoulders, "output_flange")]
+    body = _round_inside(_break_edges(body, radii, min(spec.edge_chamfer, t / 4.0), outline=None))
+    return body
+
+
+def build_output_steel_pins(
+    spec: GearSpec,
+    placements: tuple = (),
+    has_bridge: bool = False,
+) -> cq.Workplane:
+    """Separate hardened steel DIN 6325 / ISO 8734 m6 dowel pins in stage local coordinates."""
+    shank = pin_shank_diameter(placements, "bearing_output_pins", spec.output_pin_diameter)
+    length, z_start = output_dowel_length(spec, has_bridge=has_bridge)
+    r = shank / 2.0
+    pins = []
+    for k in range(spec.output_pin_count):
+        ang = 2.0 * math.pi * k / spec.output_pin_count
+        x = spec.output_bolt_circle_radius * math.cos(ang)
+        y = spec.output_bolt_circle_radius * math.sin(ang)
+        pin = (
+            cq.Workplane("XY").workplane(offset=z_start)
+            .center(x, y).circle(r).extrude(length)
+        )
+        pin = pin.faces("<Z").edges().chamfer(0.4).faces(">Z").edges().chamfer(0.4)
+        pins.append(pin.val())
+    return cq.Workplane("XY").add(cq.Compound.makeCompound(pins))
+
+
+def build_stage2_bridged_input_plate(spec: GearSpec, bores=None) -> cq.Workplane:
+    """Stage 2 input_end_plate with a zero-support 5.5 mm deep annular recess (Ø34..Ø74 mm)
+    on its disc-facing side to house the rotating output_pin_bridge ring (double-supporting all 5 Ø8x60 pins).
+    Print orientation: outer face (Z = plate_t) DOWN on bed -> recess opens UP = ZERO supports!
+    """
+    bores = bores or seat_bores(spec)
+    plate = housing_end_plate(spec, bores.input_plate, motor_face=True, shoulders=bores.shoulders)
+    # Recess Z = [0.0, 5.5] in plate local frame (stage Z = [49.0, 54.5]), leaving 4.5 mm solid back wall,
+    # 5.0 mm radial wall around Ø24 input bearing (R=12..17), and 3.0 mm clearance to ring pins (R=37..40).
+    recess = (
+        cq.Workplane("XY").workplane(offset=-0.5)
+        .circle(74.0 / 2.0).circle(34.0 / 2.0)
+        .extrude(6.0)
+    )
+    return plate.cut(recess)
+
+
+def build_stage2_output_pin_bridge(
+    spec: GearSpec,
+    placements: tuple = (),
+    pin_clearance: float = 0.05,
+) -> cq.Workplane:
+    """Zero-support 3D-printable Stage 2 Front Support Bridge ring (ID Ø36 mm, OD Ø72 mm, 4.8 mm thick).
+    Sits inside Stage 2 input_end_plate's annular recess (stage Z = 49.3 .. 54.1 mm) and double-supports
+    the top ends of all 5 hardened Ø8x60 mm steel output pins (reducing socket stress by 50x, from 331 -> 6.4 MPa!).
+    """
+    shank = pin_shank_diameter(placements, "bearing_output_pins", spec.output_pin_diameter)
+    z_bot = spec.barrel_top + 0.3   # 49.3 mm (0.3 mm axial clearance to disc 2 top at 49.0)
+    thick = 4.8                     # Z = 49.3 .. 54.1 mm (0.4 mm axial clearance to recess ceiling at 54.5)
+    ring = (
+        cq.Workplane("XY").workplane(offset=z_bot)
+        .circle(72.0 / 2.0).circle(36.0 / 2.0)
+        .extrude(thick)
+    )
+    ring = ring.faces("<Z").edges().chamfer(0.4).faces(">Z").edges().chamfer(0.4)
+    pin_holes = (
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0)
+        .polarArray(spec.output_bolt_circle_radius, 0, 360, spec.output_pin_count)
+        .circle((shank + pin_clearance) / 2.0)
+        .extrude(thick + 2.0)
+    )
+    return ring.cut(pin_holes)
+
+
 def _add_stage_to_assembly(
     assy: cq.Assembly,
     spec: GearSpec,
@@ -222,6 +352,7 @@ def _add_stage_to_assembly(
     z_shift: float,
     rot_deg: float = 0.0,
     include_tie_bolts: bool = False,
+    use_front_bridge: bool = False,
 ) -> None:
     """Add all parts & bearings of one cycloidgen stage into a parent assembly at (z_shift, rot_deg)."""
     choices = bearing_schedule(spec)
@@ -255,16 +386,34 @@ def _add_stage_to_assembly(
     sub.add(eccentric_shaft(spec), name="eccentric_shaft", color=_part_colour("eccentric_shaft"))
     for name, body in spacer_parts(spec, bores).items():
         sub.add(body, name=name, color=_part_colour(name))
+
+    # Socketed output carrier (NO fused plastic pins!) + separate hardened DIN 6325 steel output dowel pins
     sub.add(
-        output_flange(spec, placements, bores),
+        build_socketed_output_flange(spec, placements, bores),
         name="output_flange",
         loc=cq.Location(cq.Vector(0, 0, -CARRIER_DROP)),
         color=_part_colour("output_flange"),
     )
+    sub.add(
+        build_output_steel_pins(spec, placements, has_bridge=use_front_bridge),
+        name="output_steel_pins",
+        color=cq.Color(0.75, 0.77, 0.80, 1.0),
+    )
+    if use_front_bridge:
+        sub.add(
+            build_stage2_output_pin_bridge(spec, placements),
+            name="output_pin_bridge",
+            color=cq.Color(0.22, 0.68, 0.35, 1.0),
+        )
     planar["eccentric_shaft"] = planar["output_flange"] = identity
 
+    in_plate = (
+        build_stage2_bridged_input_plate(spec, bores)
+        if use_front_bridge
+        else housing_end_plate(spec, bores.input_plate, motor_face=True, shoulders=bores.shoulders)
+    )
     sub.add(
-        housing_end_plate(spec, bores.input_plate, motor_face=True, shoulders=bores.shoulders),
+        in_plate,
         name="input_end_plate",
         loc=cq.Location(cq.Vector(0, 0, spec.barrel_top)),
         color=_part_colour("input_end_plate"),
@@ -339,8 +488,8 @@ def build_full_2stage_assembly(s1: GearSpec, s2: GearSpec) -> cq.Assembly:
     z_s1_shift = ADAPTER_HEIGHT - (-CARRIER_DROP - s1.output_flange_thickness - s1.housing_plate_thickness)
     z_s2_shift = -(s2.barrel_top + s2.housing_plate_thickness)
 
-    _add_stage_to_assembly(assy, s1, f"stage1_{s1.ratio}to1", z_shift=z_s1_shift, rot_deg=0.0, include_tie_bolts=False)
-    _add_stage_to_assembly(assy, s2, f"stage2_{s2.ratio}to1", z_shift=z_s2_shift, rot_deg=STAGE2_ROT_DEG, include_tie_bolts=False)
+    _add_stage_to_assembly(assy, s1, f"stage1_{s1.ratio}to1", z_shift=z_s1_shift, rot_deg=0.0, include_tie_bolts=False, use_front_bridge=False)
+    _add_stage_to_assembly(assy, s2, f"stage2_{s2.ratio}to1", z_shift=z_s2_shift, rot_deg=STAGE2_ROT_DEG, include_tie_bolts=False, use_front_bridge=True)
 
     adapter = build_interstage_housing_adapter()
     coupler = build_interstage_shaft_coupler(STAGE2_ROT_DEG)

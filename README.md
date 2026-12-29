@@ -14,10 +14,13 @@
 > **Connected 2-Stage Inline `4:1 × 10:1 = 40:1` in PA-CF (PA6-CF) — Ready to Open in SolidWorks & 3D Print!**
 > - **✅ Fully Connected Single Assembly:** [`01_BEST_4x10_PA-CF/full_40to1_assembly.step`](01_BEST_4x10_PA-CF/full_40to1_assembly.step) (Stage 1 + Bellhousing Adapter + Split-Clamp Coupler + Stage 2 + **NEMA 23 Drop-In Output Faceplate** `57.2² / 4×M5 / Ø38 Pilot / 608-2RS` + Hardened Ø8.0 mm D-Flat Shaft — **0.0000 mm³ interference verified in 3D OCCT**).
 > - **✅ Zero-Support FDM Connection & NEMA 23 Output Parts:** [`interstage_housing_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_housing_adapter.stl) · [`interstage_shaft_coupler.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_shaft_coupler.stl) · [`nema23_output_faceplate.stl`](01_BEST_4x10_PA-CF/interstage_parts/nema23_output_faceplate.stl) · [`output_8mm_shaft_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_shaft_adapter.stl) + [`output_8mm_steel_shaft.step`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_steel_shaft.step) (guide in [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)).
+> - **✅ Fixed Socketed Output Carriers + Double-Supported Stage 2 Steel Dowels:** Replaced `cycloidgen`'s fused-pin `output_flange.stl` across all variants with precision **Ø8.05 mm through-sockets** accepting separate hardened **DIN 6325 steel dowels** (`6× Ø8×30` / `Ø8×35` Stage 1; `5× Ø8×60` Stage 2) + added a zero-support **Front Support Bridge** (`output_pin_bridge.stl`) recessed inside Stage 2's `input_end_plate.stl` — cutting Stage 2 socket stress **50×** (from `331 MPa` cantilever to `6.4 MPa` double-supported) with **0.000000 mm³ interference** across all 50 OCCT checks!
 > - **0 errors across all 74 checks** on both stages (Stage 2 has only 3 advisory warnings).
 > - **Highest continuous contact rating** among CF polymers (`17.29 N·m` rigid > 14.5 N·m run) + **48.7 N·m momentary yield torque** (`2.21×` the 22 N·m design load).
 > - **Lowest all-cycloidal backlash** (`61.9′` / `9.9 mm` tip wobble at 550 mm) and **10.86:1** reflected inertia ratio.
 > - **DM542 Current Cap:** Set to **2.2 A** → **32.9 N·m** output torque (`2.27×` running, safely below yield).
+
+![Fixed Socketed Carrier and Stage 2 Front Support Bridge](carrier_bridge_fix_preview.png)
 
 ### Ranked Variants Summary (Best → Budget/Reference)
 

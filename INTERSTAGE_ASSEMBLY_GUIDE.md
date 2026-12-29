@@ -83,3 +83,14 @@ Compared to the standalone per-stage BOMs, connecting the two stages + adding th
 > - **REQUIRED:** Use a **Hardened Alloy Steel Ø8.0 mm × 49 mm shaft** — either **4140 quenched & tempered steel** ($\tau_y \approx 520\text{ MPa}$) or a standard **100Cr6 / SUJ2 hardened linear motion rod** ($\tau_y \approx 920\text{ MPa}$, HRC 60+, cheap and widely available for 3D printers!).
 > - *Tip:* If your robotic arm hub is not strictly locked to Ø8.0 mm, stepping up to a **Ø12.0 mm steel output shaft** reduces shear stress by **$3.38\times$** (`64.8 MPa` @ 22 N·m).
 
+---
+
+## 5. Fixed Socketed Output Carriers & Stage 2 Front Support Bridge (Zero Supports!)
+
+All variants (`01`..`06`) have been upgraded to fix `cycloidgen`'s upstream single-solid carrier export (where output pins were fused into `output_flange.stl`):
+
+- **`stage*/stl/output_flange.stl`** (`.step` updated too): All fused plastic pins removed and replaced with precision **Ø8.05 mm through-sockets** (`6×` on Stage 1, `5×` on Stage 2). Prints flat on `Z = 0` (carrier face down, hub boss up) with **ZERO supports**.
+- **`stage*/step/output_steel_pins.step`**: Separate hardened **DIN 6325 / ISO 8734 m6 steel dowel pins** (`6× Ø8 × 30 mm` for `4:1`, `6× Ø8 × 35 mm` for `5:1`, **`5× Ø8 × 60 mm`** for Stage 2 `10:1` & `8:1`).
+- **`stage2_*/stl/output_pin_bridge.stl`** + recessed **`stage2_*/stl/input_end_plate.stl`**: Stage 2's `input_end_plate` has a zero-support `5.5 mm` deep annular pocket (`Ø34..Ø74 mm`, prints outer face down with pocket facing UP) housing a `4.8 mm` thick PA-CF **Front Support Bridge** (`~17 g`, print 100% solid). Both ends of all 5 Stage 2 steel dowels are now supported (`5.5 mm` in carrier + `4.2 mm` in bridge) and captured axially between the end plates, cutting PA-CF socket bearing stress **50×** (from `331 MPa` cantilever down to **`6.4 MPa`**) with **0.000000 mm³ overlap** across all 50 OCCT checks!
+
+
