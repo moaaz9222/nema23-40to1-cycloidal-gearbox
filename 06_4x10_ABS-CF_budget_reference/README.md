@@ -9,3 +9,9 @@
 ### Key Files
 - **Stage 1 (`4:1`, NEMA 23 Ø8 mm):** [`assembly.step`](stage1_4to1/assembly.step) · [`assembly.3mf`](stage1_4to1/assembly.3mf) · [`bom.csv`](stage1_4to1/bom.csv) · [`report.pdf`](stage1_4to1/report.pdf)
 - **Stage 2 (`10:1`, Output):** [`assembly.step`](stage2_10to1/assembly.step) · [`assembly.3mf`](stage2_10to1/assembly.3mf) · [`bom.csv`](stage2_10to1/bom.csv) · [`report.pdf`](stage2_10to1/report.pdf)
+
+### Connected Full 2-Stage Assembly & Zero-Support Inter-Stage Parts
+- **Full Connected SolidWorks Assembly (ONE STEP file):** [`full_40to1_assembly.step`](full_40to1_assembly.step) *(0.00 mm³ interference verified)*
+- **3D-Printable Bellhousing Adapter (zero supports):** [`interstage_housing_adapter.stl`](interstage_parts/interstage_housing_adapter.stl) · [`.step`](interstage_parts/interstage_housing_adapter.step)
+- **3D-Printable Split-Clamp Shaft Coupler (zero supports):** [`interstage_shaft_coupler.stl`](interstage_parts/interstage_shaft_coupler.stl) · [`.step`](interstage_parts/interstage_shaft_coupler.step)
+- **Step-by-Step Print & Assembly Guide:** [`../INTERSTAGE_ASSEMBLY_GUIDE.md`](../INTERSTAGE_ASSEMBLY_GUIDE.md)

@@ -8,9 +8,12 @@
 
 ## 🏆 Best Choice & Ranking — الترتيب والاختيار الأفضل
 
+![Connected 40:1 Assembly Preview](full_40to1_assembly_preview.png)
+
 > ### ★ #1 BEST CHOICE (الاختيار الأفضل): [`01_BEST_4x10_PA-CF/`](01_BEST_4x10_PA-CF/)
-> **2-Stage Inline `4:1 × 10:1 = 40:1` in PA-CF (PA6-CF)**
-> - **100% 3D-printable + standard bearings/dowels** (zero belts, no commercial planetary needed).
+> **Connected 2-Stage Inline `4:1 × 10:1 = 40:1` in PA-CF (PA6-CF) — Ready to Open in SolidWorks & 3D Print!**
+> - **✅ Fully Connected Single Assembly:** [`01_BEST_4x10_PA-CF/full_40to1_assembly.step`](01_BEST_4x10_PA-CF/full_40to1_assembly.step) (Stage 1 + Bellhousing Adapter + Split-Clamp Coupler + Stage 2 + Combined M4×80 & M4×100 Tie Bolts — **0.00 mm³ interference verified in 3D OCCT**).
+> - **✅ Zero-Support FDM Inter-Stage Parts:** [`interstage_housing_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_housing_adapter.stl) + [`interstage_shaft_coupler.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_shaft_coupler.stl) (step-by-step guide in [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)).
 > - **0 errors across all 74 checks** on both stages (Stage 2 has only 3 advisory warnings).
 > - **Highest continuous contact rating** among CF polymers (`17.29 N·m` rigid > 14.5 N·m run) + **48.7 N·m momentary yield torque** (`2.21×` the 22 N·m design load).
 > - **Lowest all-cycloidal backlash** (`61.9′` / `9.9 mm` tip wobble at 550 mm) and **10.86:1** reflected inertia ratio.
@@ -46,11 +49,13 @@
 
 ## Quick Downloads for `#1 ★ BEST CHOICE` (`01_BEST_4x10_PA-CF/`)
 
-- **SolidWorks STEP Assemblies:** [`stage1_4to1/assembly.step`](01_BEST_4x10_PA-CF/stage1_4to1/assembly.step) · [`stage2_10to1/assembly.step`](01_BEST_4x10_PA-CF/stage2_10to1/assembly.step) *(individual parts in `step/`)*
+- **★ Full Connected 2-Stage SolidWorks Assembly (ONE STEP file):** [`01_BEST_4x10_PA-CF/full_40to1_assembly.step`](01_BEST_4x10_PA-CF/full_40to1_assembly.step) *(total length 156 mm including 24 mm bellhousing adapter)*
+- **★ Zero-Support FDM Inter-Stage Parts (STEP + STL):** [`interstage_housing_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_housing_adapter.stl) · [`interstage_shaft_coupler.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_shaft_coupler.stl) · [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)
+- **Per-Stage SolidWorks STEP Assemblies:** [`stage1_4to1/assembly.step`](01_BEST_4x10_PA-CF/stage1_4to1/assembly.step) · [`stage2_10to1/assembly.step`](01_BEST_4x10_PA-CF/stage2_10to1/assembly.step) *(individual parts in `step/`)*
 - **3D Printable Assemblies (3MF / STL):** [`stage1_4to1/assembly.3mf`](01_BEST_4x10_PA-CF/stage1_4to1/assembly.3mf) · [`stage2_10to1/assembly.3mf`](01_BEST_4x10_PA-CF/stage2_10to1/assembly.3mf) *(bed-oriented STLs in `stl/`)*
 - **Bills of Materials (CSV):** [`stage1_4to1/bom.csv`](01_BEST_4x10_PA-CF/stage1_4to1/bom.csv) · [`stage2_10to1/bom.csv`](01_BEST_4x10_PA-CF/stage2_10to1/bom.csv)
 - **Engineering Datasheets (PDF):** [`stage1_4to1/report.pdf`](01_BEST_4x10_PA-CF/stage1_4to1/report.pdf) · [`stage2_10to1/report.pdf`](01_BEST_4x10_PA-CF/stage2_10to1/report.pdf)
 - **Full Engineering Report & Build Guide:** [`SUMMARY.md`](SUMMARY.md)
-- **Reproducible Generator Script:** [`generate_40to1_design.py`](generate_40to1_design.py)
+- **Reproducible Scripts:** [`generate_40to1_design.py`](generate_40to1_design.py) · [`interstage_cad.py`](interstage_cad.py)
 
-Every ranked folder (`01_...` through `06_...`) is **100% self-contained** with its own STEP assemblies, individual STEP/STL/3MF parts, DXF/SVG drawings, A3 PDF end-plate drawings, material-specific `bom.csv`, `report.pdf`, `report.json`, and `design_*.json`.
+Every 2-stage ranked folder (`01`, `02`, `03`, `04`, `06`) is **100% self-contained** with its own **`full_40to1_assembly.step`**, **`interstage_parts/` (STEP + zero-support STLs)**, per-stage STEP/STL/3MF parts, DXF/SVG drawings, A3 PDF end-plate drawings, material-specific `bom.csv`, `report.pdf`, `report.json`, and `design_*.json`.
