@@ -1,0 +1,11 @@
+# #6 (Budget Reference Only — Not Recommended for 22 N·m Continuous) — `4:1 × 10:1` in ABS-CF
+
+**Rank #6 (Prototyping / Light-Duty Reference Only — للمرجعية والنماذج الأولية الخفيفة فقط)**
+
+- **Why Ranked Last:** ABS-CF's lower allowable contact pressure (`35 MPa`) drops continuous rigid rating to **`12.03 N·m`** (below the `14.5 N·m` running torque, triggering `HERTZ_STRESS_RING` on both stages) and lowers momentary yield to **`30.6 N·m`**.
+- **DM542 Current Cap (Mandatory if printed in ABS-CF):** **2.0 A max** (`29.9 N·m` output stall).
+- **Use Case:** Fit-check prototyping before printing final load-bearing parts in **PA-CF (#1)** or **annealed PET-CF (#2)** (the STEP/STL geometry is identical!).
+
+### Key Files
+- **Stage 1 (`4:1`, NEMA 23 Ø8 mm):** [`assembly.step`](stage1_4to1/assembly.step) · [`assembly.3mf`](stage1_4to1/assembly.3mf) · [`bom.csv`](stage1_4to1/bom.csv) · [`report.pdf`](stage1_4to1/report.pdf)
+- **Stage 2 (`10:1`, Output):** [`assembly.step`](stage2_10to1/assembly.step) · [`assembly.3mf`](stage2_10to1/assembly.3mf) · [`bom.csv`](stage2_10to1/bom.csv) · [`report.pdf`](stage2_10to1/report.pdf)

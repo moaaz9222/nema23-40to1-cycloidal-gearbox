@@ -1,0 +1,16 @@
+NOT VERIFIED OUTPUT
+===================
+
+Cycloidal drive, 5:1, 110 mm outside diameter.
+
+The numbers are preliminary sizing estimates from stated models with stated
+limits, not a certification - and the exported geometry is not a checked
+drawing. Profiles, fits and clearances come out of the same idealised model as
+the analysis: no tolerance stack has been proven, and nothing here has been
+calibrated against measured hardware.
+
+Treat every part as a starting point to review, and validate against a
+physical prototype before anything load-bearing depends on it.
+
+Written by cycloidgen 8.0.0.
+https://github.com/medinstech/cycloidgen

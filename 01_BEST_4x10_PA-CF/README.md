@@ -1,0 +1,14 @@
+# ★ #1 BEST CHOICE — `4:1 × 10:1` (40:1) in PA-CF (PA6-CF)
+
+**Rank #1 (Best Overall All-3D-Printable Design — الاختيار الأفضل عموماً)**
+
+- **Architecture:** 2-Stage Inline Coaxial (`stage1_4to1/` + `stage2_10to1/`), 2 phased discs per stage, zero belts.
+- **Envelope & Mass:** OD `120.0 mm` (S1 `110 mm` / S2 `120 mm`), Total Length `132.0 mm` (~`126 mm` with shared bulkhead plate), Total Mass `2.61 kg`.
+- **Torque:** Continuous rated `17.29 N·m` (rigid) / `6.32 N·m` (clearance-derated) · **Momentary Yield `48.7 N·m`** (`2.21×` the 22 N·m design torque).
+- **DM542 Current Cap:** **2.2 A** → `32.9 N·m` output stall (`2.27×` running torque, safely below yield; also passes at 2.8 A).
+- **Motion:** Efficiency `83.1%`, Stiffness `2.99 N·m/′`, Backlash `61.9′` (`9.9 mm` at 550 mm arm tip), Reflected Inertia Ratio `10.86:1`.
+- **74-Check Status:** Stage 1: `0 errors / 5 advisory warnings` · Stage 2: **`0 errors / 3 advisory warnings`**.
+
+### Key Files
+- **Stage 1 (`4:1`, NEMA 23 Ø8 mm):** [`assembly.step`](stage1_4to1/assembly.step) · [`assembly.3mf`](stage1_4to1/assembly.3mf) · [`bom.csv`](stage1_4to1/bom.csv) · [`report.pdf`](stage1_4to1/report.pdf)
+- **Stage 2 (`10:1`, Output):** [`assembly.step`](stage2_10to1/assembly.step) · [`assembly.3mf`](stage2_10to1/assembly.3mf) · [`bom.csv`](stage2_10to1/bom.csv) · [`report.pdf`](stage2_10to1/report.pdf)

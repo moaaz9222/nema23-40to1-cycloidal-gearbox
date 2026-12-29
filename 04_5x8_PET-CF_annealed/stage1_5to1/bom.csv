@@ -1,0 +1,23 @@
+Part,Qty,Material,Size,Mass each (g),Mass total (g),Make/Buy,Note
+Cycloidal disc 1,1,PET-CF (annealed),76.0 dia x 14 mm,45.30,45.30,make,reference hole pattern - NOT interchangeable with the others
+Cycloidal disc 2,1,PET-CF (annealed),76.0 dia x 14 mm,45.30,45.30,make,hole pattern rotated -36.000 deg - NOT interchangeable
+Ring housing,1,PET-CF (annealed),110.0 dia x 36 mm,157.44,157.44,make,6 pin pockets on a 84 mm circle; bolted down - this is the fixed member
+Housing end plate,2,PET-CF (annealed),110.0 dia x 12 mm,133.34,266.67,make,"input side bored 21.0 for the shaft support, output side 42.0 for the output bearing - they are not interchangeable"
+Output flange / carrier,1,PET-CF (annealed),60.0 dia x 6 mm,30.47,30.47,make,6 pin seats on a 44 mm circle
+Eccentric input shaft,1,Steel 1045,"12 mm dia, 2 cam(s) 18 mm at 3 mm offset",77.40,77.40,make,"cams phased 0, 180 deg; bored 8.15 mm D, 19.4 mm deep from the motor's end, onto the NEMA 23 (8mm)'s shaft"
+"Shaft spacer, input side",1,Steel 1045,12.15 bore x 14.25 x 3.5 mm,1.20,1.20,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+"Shaft spacer, output side",1,Steel 1045,12.15 bore x 14.25 x 10.5 mm,3.59,3.59,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+Ring pin (dowel),6,Bearing steel 100Cr6,10 mm dia x 36 mm,22.08,132.49,buy,"carries a roller, captive between the two end plates"
+Output pin (dowel),6,Bearing steel 100Cr6,8 mm dia x 30 mm,11.78,70.66,buy,runs in 14.150 mm holes
+Tie bolt,6,Bearing steel 100Cr6,"M4 x 65 socket head cap screw, ISO 4762",6.87,41.21,buy,"head on the output end plate, through it, the barrel and the input end plate, on a 104.0 mm circle; 60 mm of grip"
+Tie bolt nut,6,Bearing steel 100Cr6,"M4 hexagon nut, ISO 4032",0.75,4.48,buy,on the input end plate's outside face
+Plate dowel,4,Bearing steel 100Cr6,"3 m6 x 16 dowel pin, ISO 8734",0.88,3.53,buy,"two at each end, pressed into the barrel and a tight slide in the plate, on the 104.0 mm tie-bolt circle - they, not the bolts, are what put the plates' bearing seats on the ring's axis"
+Motor bolt,4,Bearing steel 100Cr6,"M5 x 16 socket head cap screw, ISO 4762",3.72,14.87,buy,"NEMA 23 (8mm) pattern, 47.14 mm square; in from the motor's side through its flange, into nuts in hexagonal pockets in the inside of the input end plate"
+Motor bolt nut,4,Bearing steel 100Cr6,"M5 hexagon nut, ISO 4032",1.31,5.26,buy,in its pocket in the inside of the input end plate
+Motor,1,-,"NEMA 23 (8mm), 8 mm shaft",,,buy,"not part of the drive: drawn to check that it fits, chosen by whoever runs it"
+Eccentric cam bearing,2,bearing steel,HK1812 (18x24x12),12.06,24.11,buy,"on the 18.0 mm cam, inside the 24.0 mm disc bore; 68 N at 192 rpm, L10 2,299,719,483 h"
+Ring pin roller,18,bearing steel,HK1010 (10x14x10),3.83,68.90,buy,"over each ring pin, 14.0 mm OD working surface, 29.0 mm long - 3 of them end to end per pin; 46 N at 160 rpm, L10 945,431,566 h"
+Input shaft support,2,bearing steel,6801 (12x21x5),5.92,11.84,buy,"on the 12.0 mm shaft, in the 22.0 mm bore of the input end plate at one end and of the output carrier's boss at the other - 160 and 192 rpm respectively, sized on the faster; 68 N at 192 rpm, L10 1,988,618 h"
+Main output bearing,1,bearing steel,6806 (30x42x7),24.11,24.11,buy,"on the 30.0 mm carrier boss, in the 42.0 mm bore of the output end plate; 89 N at 32 rpm, L10 73,754,565 h"
+
+Assembled mass (g),1028.8
