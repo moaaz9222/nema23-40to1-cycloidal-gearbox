@@ -16,3 +16,8 @@ This folder provides the **8:1 dual-disc cycloidal output stage (`stage2_8to1/`)
 - **Rated Torque:** ≥ 10 N·m (actual Stage 1 running torque is only ~1.95 N·m; stall torque @ 2.2 A DM542 is ~4.65 N·m).
 - **Output Shaft:** Ø12 mm or Ø14 mm keyed shaft → couple coaxially to Stage 2's **Ø12 mm steel eccentric input shaft** (`stage2_8to1/step/eccentric_shaft.step`) using a rigid zero-backlash clamping coupler (e.g., Ø12–Ø14 mm or Ø12–Ø12 mm steel clamping sleeve).
 - **Housing Adapter Plate:** Print or machine a 10–12 mm stepped adapter ring bolting the 60 mm planetary flange (`4× M5`) to Stage 2's Ø120 mm input end plate (`6× M4` on Ø114 BCD).
+
+## NEMA-23-Style Ø8.0 mm Output Shaft Hub
+- **3D-Printable Output Adapter (zero supports):** [`output_8mm_shaft_adapter.stl`](interstage_parts/output_8mm_shaft_adapter.stl) · [`.step`](interstage_parts/output_8mm_shaft_adapter.step)
+- **Hardened Steel Ø8.0 mm Output Shaft Reference:** [`output_8mm_steel_shaft.step`](interstage_parts/output_8mm_steel_shaft.step)
+- **Print & Steel-Shaft Safety Guide:** [`../INTERSTAGE_ASSEMBLY_GUIDE.md`](../INTERSTAGE_ASSEMBLY_GUIDE.md)

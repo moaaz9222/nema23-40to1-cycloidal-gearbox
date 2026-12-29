@@ -347,4 +347,151 @@ def build_full_2stage_assembly(s1: GearSpec, s2: GearSpec) -> cq.Assembly:
     bolts, nuts = _build_combined_tie_fasteners(s1, s2)
     assy.add(bolts, name="combined_tie_bolts", color=_part_colour("tie_bolts"))
     assy.add(nuts, name="combined_tie_nuts", color=_part_colour("tie_nuts"))
+
+    out_adapter = build_output_8mm_shaft_adapter(s2, STAGE2_ROT_DEG)
+    out_shaft = build_output_8mm_steel_shaft(s2)
+    assy.add(out_adapter, name="output_8mm_shaft_adapter", color=cq.Color(0.88, 0.42, 0.14, 1.0))
+    assy.add(out_shaft, name="output_8mm_steel_shaft", color=cq.Color(0.75, 0.77, 0.80, 1.0))
     return assy
+
+
+def build_output_8mm_shaft_adapter(s2: GearSpec, stage2_rot_deg: float = STAGE2_ROT_DEG) -> cq.Workplane:
+    """Zero-support 3D-printable Stage 2 output adapter providing a NEMA-23-like Ø8.0 mm output interface.
+
+    Global Z coordinates (mates onto Stage 2's Ø32.0 mm output boss protruding Z = -76..-84 mm):
+      Z = -77.0 mm : Top face (1.0 mm axial clearance to Stage 2 stationary output end plate at Z = -76.0)
+      Z = -97.0 mm : Bottom face (flat arm-facing output face, prints DOWN on Z=0 with zero supports!)
+
+    Dual torque-transfer options built into ONE part (never drive 22 Nm with bare plastic on an 8 mm shaft!):
+      1) RECOMMENDED: 4x M4 bolt circle (Ø24.0 mm BCD) with 4x captured M4 hex-nut pockets on the inner floor
+         to bolt a standard off-the-shelf Ø8 mm STEEL flanged shaft coupler directly onto the Z = -97 face.
+      2) ALTERNATIVE: Center Ø8.10 mm bore (12.5 mm deep) + Ø3.10 mm through cross-pin hole at Z = -91.0 mm
+         for a hardened 4140 / 100Cr6 Ø8.0 mm steel shaft cross-pinned across the Ø52 mm PA-CF hub.
+      3) Stage 2 side: Ø32.20 mm split-clamp socket + tangential M4x25 pinch bolt + 4x radial Ø4.0 mm
+         pinning/locking holes (45, 135, 225, 315 deg) into Stage 2's Ø32 mm boss wall (58+ Nm capacity).
+    """
+    z_top = -s2.envelope_length - 1.0   # -77.0 mm (1.0 mm axial gap to Stage 2 output_end_plate)
+    H = 20.0
+    z_bot = z_top - H                   # -97.0 mm
+    z_floor = z_top - 7.5               # -84.5 mm (0.5 mm axial clearance below Stage 2 boss tip at -84.0)
+    OD = 52.0                           # 10 mm radial wall around Ø32 mm Stage 2 boss
+    d_s2_boss = s2.hub_diameter + 0.20  # 32.20 mm (+0.20 mm FDM fit clearance)
+    d_out_shaft = 8.10                  # For hardened Ø8.0 mm steel shaft
+
+    body = cq.Workplane("XY").workplane(offset=z_bot).circle(OD / 2.0).extrude(H)
+
+    # Low-profile tangential clamping ear at 0 deg (max radius 30 mm -> Ø60 mm, far clear of Stage 2 bolts at R=57)
+    ear_ang = 0.0
+    clamp_boss = (
+        cq.Workplane("XY").workplane(offset=z_bot)
+        .center(20.0, 0.0).rect(20.0, 18.0).extrude(H)
+        .rotate((0, 0, 0), (0, 0, 1), ear_ang)
+    )
+    body = body.union(clamp_boss).intersect(
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0).circle(30.0).extrude(H + 2.0)
+    )
+    # 0.5 mm bed chamfer on Z=z_bot (build-plate face) and top rim
+    body = body.faces("<Z").edges().chamfer(0.5)
+    body = body.faces(">Z").edges().chamfer(0.5)
+
+    # 1) Upper Ø32.20 mm socket (Z = -84.5 .. -77.0, opens UP when printed on Z=z_bot -> ZERO supports!)
+    body = body.cut(
+        cq.Workplane("XY").workplane(offset=z_floor)
+        .circle(d_s2_boss / 2.0).extrude(z_top - z_floor + 1.0)
+    )
+
+    # 2) Center Ø8.10 mm bore through the 12.5 mm solid output face (Z = -97.0 .. -84.5)
+    body = body.cut(
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0)
+        .circle(d_out_shaft / 2.0).extrude(z_floor - z_bot + 2.0)
+    )
+
+    # 3) 4x M4 bolt pattern on Ø24.0 mm BCD (R = 12.0 mm, angles 45, 135, 225, 315 deg)
+    #    with captured M4 hex-nut pockets recessed 4.0 mm into the inner floor (opens UP -> ZERO supports!)
+    #    Matches standard Ø8 mm steel flanged shaft couplers (Ø32 OD, 4x M4 on Ø24 BCD)!
+    flange_angles = (45.0, 135.0, 225.0, 315.0)
+    flange_r = 12.0
+    flange_pts = [(flange_r * math.cos(math.radians(a)), flange_r * math.sin(math.radians(a))) for a in flange_angles]
+    body = body.cut(
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0)
+        .pushPoints(flange_pts).circle(4.4 / 2.0).extrude(z_floor - z_bot + 2.0)
+    )
+    hex_d = 2.0 * 7.3 / math.sqrt(3.0)
+    for (x, y), a in zip(flange_pts, flange_angles):
+        pocket = (
+            cq.Workplane("XY").workplane(offset=z_floor - 4.0)
+            .transformed(offset=(x, y, 0), rotate=(0, 0, a))
+            .polygon(6, hex_d).extrude(5.0)
+        )
+        body = body.cut(pocket)
+
+    # 4) Split-clamp slot on Stage 2 socket ONLY (Z = -84.5 .. -77.0) so output face stays 100% rigid!
+    split = (
+        cq.Workplane("XY").workplane(offset=z_floor)
+        .center(18.0, 0.0).rect(36.0, 1.8).extrude(z_top - z_floor + 1.0)
+        .rotate((0, 0, 0), (0, 0, 1), ear_ang)
+    )
+    body = body.cut(split)
+
+    # Tangential M4x25 clamping bolt + captured hex nut at Z = -80.8 mm (middle of Stage 2 socket)
+    z_bolt = -80.8
+    r_bolt = 23.0
+    bolt_hole = (
+        cq.Workplane("XZ").workplane(offset=-16.0)
+        .center(r_bolt, z_bolt).circle(4.4 / 2.0).extrude(32.0)
+    )
+    nut_pocket = (
+        cq.Workplane("XZ").workplane(offset=4.5)
+        .center(r_bolt, z_bolt).polygon(6, hex_d).extrude(12.0)
+    )
+    head_seat = (
+        cq.Workplane("XZ").workplane(offset=-16.0)
+        .center(r_bolt, z_bolt).circle(7.6 / 2.0).extrude(11.5)
+    )
+    body = body.cut(bolt_hole).cut(nut_pocket).cut(head_seat)
+
+    # 5) 4x radial Ø4.0 mm drive-pin / M4 locking holes into Stage 2's Ø32 mm boss (Z = -80.8, 45/135/225/315 deg)
+    for ang in (45.0, 135.0, 225.0, 315.0):
+        pin_h = (
+            cq.Workplane("YZ").workplane(offset=14.0)
+            .center(0.0, z_bolt).circle(4.0 / 2.0).extrude(16.0)
+            .rotate((0, 0, 0), (0, 0, 1), ang)
+        )
+        body = body.cut(pin_h)
+
+    # 6) Through Ø3.10 mm cross-pin bore at Z = -91.0 mm (along Y axis, clear of 45/135/225/315 flange bolts!)
+    #    For optional direct hardened Ø8 mm steel shaft cross-pinning (Ø3 x 36 mm ISO 8734 hardened dowel)
+    cross_pin = (
+        cq.Workplane("XZ").workplane(offset=-OD / 2.0 - 2.0)
+        .center(0.0, -91.0).circle(3.10 / 2.0).extrude(OD + 4.0)
+    )
+    body = body.cut(cross_pin)
+
+    return body
+
+
+def build_output_8mm_steel_shaft(s2: GearSpec) -> cq.Workplane:
+    """Hardened 4140 / 100Cr6 Ø8.0 mm motor-style output shaft (NEMA 23 shaft profile).
+    Embeds 12.0 mm inside the output adapter (Z = -85.0 .. -97.0) and protrudes 24.0 mm (Z = -97.0 .. -121.0)
+    with a 0.5 mm NEMA-23-style D-flat on the outer 20 mm and a Ø3.0 mm cross-pin hole at Z = -91.0 mm.
+    MUST BE HARDENED STEEL (4140 hardened or 100Cr6) — NEVER 3D-printed plastic!
+    """
+    z_in = -s2.envelope_length - 9.0    # -85.0 mm (0.5 mm clear of Stage 2 boss tip at -84.0)
+    z_out = -s2.envelope_length - 45.0  # -121.0 mm (24.0 mm protruding past Z = -97.0 adapter face!)
+    r = 4.0
+    shaft = cq.Workplane("XY").workplane(offset=z_out).circle(r).extrude(z_in - z_out)
+    shaft = shaft.faces("<Z").edges().chamfer(0.5)
+    shaft = shaft.faces(">Z").edges().chamfer(0.5)
+    # 0.5 mm D-flat on the outer 20 mm (Z = -121.0 .. -101.0), matching NEMA 23 shaft flat
+    flat_cut = (
+        cq.Workplane("XY").workplane(offset=z_out - 1.0)
+        .center(r - 0.5 + r, 0.0).rect(2.0 * r, 2.0 * r + 2.0).extrude(21.0)
+    )
+    shaft = shaft.cut(flat_cut)
+    # Matching Ø3.0 mm cross-pin hole at Z = -91.0 mm (along Y axis)
+    cross_hole = (
+        cq.Workplane("XZ").workplane(offset=-6.0)
+        .center(0.0, -91.0).circle(3.0 / 2.0).extrude(12.0)
+    )
+    shaft = shaft.cut(cross_hole)
+    return shaft
