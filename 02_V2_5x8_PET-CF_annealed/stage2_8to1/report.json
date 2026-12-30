@@ -1,7 +1,7 @@
 {
   "generator": "cycloidgen",
   "version": "8.0.0",
-  "generated": "2026-12-30T09:33:48",
+  "generated": "2026-12-30T11:02:43",
   "spec": {
     "pin_circle_radius": 45.5,
     "pin_radius": 7.0,
@@ -26,7 +26,7 @@
     "process": "FDM 3D print",
     "offset_mode": "equidistant",
     "profile_clearance": 0.05,
-    "hole_clearance": 0.06,
+    "hole_clearance": 0.1,
     "position_tolerance": 0.0,
     "dxf_chord_tolerance": 0.005,
     "stl_linear_tolerance": 0.05,
@@ -77,7 +77,7 @@
     "ratio": 8,
     "output_reverses": true,
     "K1": 0.5340659340659341,
-    "output_hole_diameter": 17.459999999999997,
+    "output_hole_diameter": 17.5,
     "disc_outer_radius": 41.2,
     "housing_outer_radius": 60.0,
     "stack_height": 81.0,
@@ -89,7 +89,7 @@
     "output_reverses": true,
     "pin_count": 9,
     "K1": 0.5340659340659341,
-    "output_hole_diameter_mm": 17.459999999999997,
+    "output_hole_diameter_mm": 17.5,
     "disc_outer_radius_mm": 41.2,
     "housing_outer_radius_mm": 60.0,
     "stack_height_mm": 81.0,
@@ -123,7 +123,7 @@
       "input shaft support (6000)": 80.61953532322407,
       "ring contact": 91.15295265367601,
       "eccentric cam bearing (6804)": 95.4272050764693,
-      "disc web": 106.0592661710981,
+      "disc web": 101.98006362605524,
       "output pins in bending": 206.42721668327397,
       "output pin roller (HK0808)": 227.23955747326002,
       "output pins in their holes": 321.1525219886491,
@@ -131,11 +131,11 @@
     }
   },
   "stiffness": {
-    "torsional_stiffness_Nm_per_arcmin": 1.3631988181247923,
+    "torsional_stiffness_Nm_per_arcmin": 1.3610017707327222,
     "contact_only_Nm_per_arcmin": 17.301689137361244,
-    "structure_Nm_per_arcmin": 1.4797914803227925,
+    "structure_Nm_per_arcmin": 1.4772028966525121,
     "structure": {
-      "ring_seat_Nm_per_arcmin": 81.68844922942114,
+      "ring_seat_Nm_per_arcmin": 74.48332851073977,
       "housing_Nm_per_arcmin": 186.71210832058583,
       "disc_body_Nm_per_arcmin": 971.9586953094956,
       "output_pin_Nm_per_arcmin": 1.8004055205145335,
@@ -143,12 +143,12 @@
       "input_shaft_Nm_per_arcmin": 11.617966708144234
     },
     "ring_stage_Nm_per_arcmin": 33.35987923196739,
-    "output_stage_Nm_per_arcmin": 35.94317022846089,
-    "windup_arcmin": 11.052704348720914,
-    "lost_motion_arcmin": 24.689362728063124,
+    "output_stage_Nm_per_arcmin": 35.9431702284609,
+    "windup_arcmin": 11.267245606268881,
+    "lost_motion_arcmin": 29.878414457549823,
     "lost_motion_ring_arcmin": 16.90578513383307,
-    "lost_motion_output_arcmin": 7.783577594230052,
-    "backlash_total_arcmin": 35.74206707678404,
+    "lost_motion_output_arcmin": 12.972629323716752,
+    "backlash_total_arcmin": 41.1456600638187,
     "pins_engaged": 2.0,
     "pins_engaged_ideal": 4.125,
     "load_concentration": 1.2748557074778746,
@@ -157,17 +157,17 @@
   "position_tolerance": {
     "tolerance_mm": 0.0,
     "rings_sampled": 1,
-    "stiffness_p10_Nm_per_arcmin": 1.3631988181247923,
+    "stiffness_p10_Nm_per_arcmin": 1.3610017707327222,
     "load_concentration_p90": 1.2748557074778746,
-    "lost_motion_p90_arcmin": 24.689362728063124,
-    "transmission_error_worst_arcmin": 0.7303399437415702,
+    "lost_motion_p90_arcmin": 29.878414457549823,
+    "transmission_error_worst_arcmin": 1.0905360298579094,
     "interference_mm": 0.0
   },
   "transmission_error": {
-    "peak_to_peak_arcmin": 0.7303399437415702,
-    "rms_arcmin": 0.24613143453135927,
+    "peak_to_peak_arcmin": 1.0905360298579094,
+    "rms_arcmin": 0.3811582393203531,
     "ring_arcmin": 0.06786893122821937,
-    "output_arcmin": 0.6624710125133508,
+    "output_arcmin": 1.02266709862969,
     "ring_period_deg": 320.0,
     "output_period_deg": 64.0
   },
@@ -225,32 +225,32 @@
     ]
   },
   "mass": {
-    "disc_mass_g": 139.4633267799056,
-    "disc_volume_cm3": 108.11110603093458,
-    "total_mass_g": 2595.8893761219038,
+    "disc_mass_g": 139.17996517564825,
+    "disc_volume_cm3": 107.89144587259554,
+    "total_mass_g": 2595.255980676927,
     "housing_mass_g": 454.4849414965073,
-    "plates_mass_g": 309.33764782645363,
+    "plates_mass_g": 309.3256649375597,
     "pins_mass_g": 646.7647061427764,
     "shaft_mass_g": 225.03620876745387,
     "flange_mass_g": 53.292406979170444,
-    "spacers_mass_g": 6.429009508735169,
+    "spacers_mass_g": 6.374320161166655,
     "bearings_mass_g": 540.0092722874191,
     "fasteners_mass_g": 81.60852955357683,
     "coupling_mass_g": 0.0,
     "mount_mass_g": 0.0,
     "rotor_hub_mass_g": 0.0,
-    "disc_inertia_kg_mm2": 132.55102637259796,
-    "reflected_inertia_kg_mm2": 6.526387357910064,
-    "shaft_inertia_kg_mm2": 11.888502721026178,
+    "disc_inertia_kg_mm2": 132.33039034479074,
+    "reflected_inertia_kg_mm2": 6.515361069851016,
+    "shaft_inertia_kg_mm2": 11.887113518626045,
     "output_inertia_kg_mm2": 238.00945254416658,
-    "input_inertia_kg_mm2": 22.133787774938845,
-    "unbalance_force_N": 9.487788433786146e-19,
-    "unbalance_couple_Nmm": 0.3176420548815123,
-    "orbiting_mass_g": 255.524874358321,
-    "web_shear_MPa": 5.521959760264635,
+    "input_inertia_kg_mm2": 22.121372284479666,
+    "unbalance_force_N": 9.47726705124676e-19,
+    "unbalance_couple_Nmm": 0.317289809087529,
+    "orbiting_mass_g": 255.24151275406365,
+    "web_shear_MPa": 5.742838150675255,
     "web_shear_allow_MPa": 40.39,
-    "min_web_mm": 0.5200000000000031,
-    "power_density_Nm_per_kg": 6.145275127897321
+    "min_web_mm": 0.5,
+    "power_density_Nm_per_kg": 6.146774937281491
   },
   "bom": [
     {
@@ -258,8 +258,8 @@
       "quantity": 1,
       "material": "PET-CF (annealed)",
       "size": "82.4 dia x 40 mm",
-      "mass_each_g": 139.4633267799056,
-      "mass_total_g": 139.4633267799056,
+      "mass_each_g": 139.17996517564825,
+      "mass_total_g": 139.17996517564825,
       "source": "make",
       "note": "reference hole pattern - NOT interchangeable with the others"
     },
@@ -268,8 +268,8 @@
       "quantity": 1,
       "material": "PET-CF (annealed)",
       "size": "82.4 dia x 40 mm",
-      "mass_each_g": 139.4633267799056,
-      "mass_total_g": 139.4633267799056,
+      "mass_each_g": 139.17996517564825,
+      "mass_total_g": 139.17996517564825,
       "source": "make",
       "note": "hole pattern rotated -22.500 deg - NOT interchangeable"
     },
@@ -288,8 +288,8 @@
       "quantity": 2,
       "material": "PET-CF (annealed)",
       "size": "120.0 dia x 12 mm",
-      "mass_each_g": 154.66882391322682,
-      "mass_total_g": 309.33764782645363,
+      "mass_each_g": 154.66283246877984,
+      "mass_total_g": 309.3256649375597,
       "source": "make",
       "note": "input side bored 26.0 for the shaft support, output side 52.0 for the output bearing - they are not interchangeable"
     },
@@ -317,9 +317,9 @@
       "part": "Shaft spacer, input side",
       "quantity": 1,
       "material": "Steel 1045",
-      "size": "10.06 bore x 14 x 2 mm",
-      "mass_each_g": 1.1689108197700306,
-      "mass_total_g": 1.1689108197700306,
+      "size": "10.1 bore x 14 x 2 mm",
+      "mass_each_g": 1.1589673020303008,
+      "mass_total_g": 1.1589673020303008,
       "source": "make",
       "note": "slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis"
     },
@@ -327,9 +327,9 @@
       "part": "Shaft spacer, output side",
       "quantity": 1,
       "material": "Steel 1045",
-      "size": "10.06 bore x 14 x 9 mm",
-      "mass_each_g": 5.260098688965138,
-      "mass_total_g": 5.260098688965138,
+      "size": "10.1 bore x 14 x 9 mm",
+      "mass_each_g": 5.215352859136354,
+      "mass_total_g": 5.215352859136354,
       "source": "make",
       "note": "slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis"
     },
@@ -351,7 +351,7 @@
       "mass_each_g": 32.1910202753916,
       "mass_total_g": 160.955101376958,
       "source": "buy",
-      "note": "carries a roller running in 17.460 mm holes"
+      "note": "carries a roller running in 17.500 mm holes"
     },
     {
       "part": "Tie bolt",
@@ -556,14 +556,14 @@
       "severity": "warning",
       "code": "THIN_INNER_WEB",
       "message": "Less than 2 mm of material between the output holes and the bore.",
-      "value": 1.740000000000002,
+      "value": 1.6999999999999993,
       "limit": 2.0
     },
     {
       "severity": "warning",
       "code": "THIN_OUTER_WEB",
       "message": "Less than 2 mm of rim left outside the output holes.",
-      "value": 0.5200000000000031,
+      "value": 0.5,
       "limit": 2.0
     },
     {
@@ -577,7 +577,7 @@
       "severity": "warning",
       "code": "HOLE_CLEARANCE_DEFICIT",
       "message": "Hole clearance is below the FDM 3D print guide of 0.3 mm.",
-      "value": 0.06,
+      "value": 0.1,
       "limit": 0.3
     },
     {
@@ -604,29 +604,29 @@
     {
       "severity": "info",
       "code": "TORSIONAL_STIFFNESS",
-      "message": "Torsional stiffness at the output: 17.302 Nm/arcmin of mesh in series with 1.480 of structure. Elastic wind-up at 14.5 Nm is 11.05 arcmin.",
-      "value": 1.3631988181247923,
+      "message": "Torsional stiffness at the output: 17.302 Nm/arcmin of mesh in series with 1.477 of structure. Elastic wind-up at 14.5 Nm is 11.27 arcmin.",
+      "value": 1.3610017707327222,
       "limit": null
     },
     {
       "severity": "warning",
       "code": "STRUCTURAL_COMPLIANCE",
-      "message": "Most of the give in this drive is not in the mesh: the parts around it are worth 1.480 Nm/arcmin against the contacts' 17.302. First to give way outside the mesh: carrier pins. Stiffening the mesh - a harder disc, a thicker stack - cannot get past that.",
-      "value": 1.4797914803227925,
+      "message": "Most of the give in this drive is not in the mesh: the parts around it are worth 1.477 Nm/arcmin against the contacts' 17.302. First to give way outside the mesh: carrier pins. Stiffening the mesh - a harder disc, a thicker stack - cannot get past that.",
+      "value": 1.4772028966525121,
       "limit": 17.301689137361244
     },
     {
       "severity": "info",
       "code": "LOST_MOTION",
-      "message": "Backlash at the output: 16.9 arcmin from the profile clearance and 7.8 from the output holes. Tighten the process or the hole fit to cut it.",
-      "value": 24.689362728063124,
+      "message": "Backlash at the output: 16.9 arcmin from the profile clearance and 13.0 from the output holes. Tighten the process or the hole fit to cut it.",
+      "value": 29.878414457549823,
       "limit": 60.0
     },
     {
       "severity": "info",
       "code": "TRANSMISSION_ERROR",
-      "message": "Ripple in the output angle at 14.5 Nm: 0.73 arcmin peak to peak, 0.25 rms - 0.66 from the output pins handing load between each other every 64 deg of crank, 0.07 from the ring mesh every 320 deg. Clearance take-up and elastic deflection together; pin position and profile error are not in it.",
-      "value": 0.7303399437415702,
+      "message": "Ripple in the output angle at 14.5 Nm: 1.09 arcmin peak to peak, 0.38 rms - 1.02 from the output pins handing load between each other every 64 deg of crank, 0.07 from the ring mesh every 320 deg. Clearance take-up and elastic deflection together; pin position and profile error are not in it.",
+      "value": 1.0905360298579094,
       "limit": null
     },
     {
@@ -653,8 +653,8 @@
     {
       "severity": "info",
       "code": "MASS",
-      "message": "2596 g assembled, 139 g per disc; inertia at the input 22.134 kg mm2, 11.889 of it the shaft.",
-      "value": 2595.8893761219038,
+      "message": "2595 g assembled, 139 g per disc; inertia at the input 22.121 kg mm2, 11.887 of it the shaft.",
+      "value": 2595.255980676927,
       "limit": null
     }
   ]

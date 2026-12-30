@@ -1,14 +1,16 @@
 Part,Qty,Material,Size,Mass each (g),Mass total (g),Make/Buy,Note
-Cycloidal disc 1,1,PA-CF (PA6-CF),82.4 dia x 40 mm,124.33,124.33,make,reference hole pattern - NOT interchangeable with the others
-Cycloidal disc 2,1,PA-CF (PA6-CF),82.4 dia x 40 mm,124.33,124.33,make,hole pattern rotated -22.500 deg - NOT interchangeable
+Cycloidal disc 1,1,PA-CF (PA6-CF),82.4 dia x 40 mm,124.08,124.08,make,reference hole pattern - NOT interchangeable with the others
+Cycloidal disc 2,1,PA-CF (PA6-CF),82.4 dia x 40 mm,124.08,124.08,make,hole pattern rotated -22.500 deg - NOT interchangeable
 Ring housing,1,PA-CF (PA6-CF),120.0 dia x 88 mm,405.16,405.16,make,9 pin pockets on a 91 mm circle; bolted down - this is the fixed member
-Housing end plate,2,PA-CF (PA6-CF),120.0 dia x 12 mm,137.88,275.77,make,"input side bored 26.0 for the shaft support, output side 52.0 for the output bearing - they are not interchangeable"
+Housing end plate,2,PA-CF (PA6-CF),120.0 dia x 12 mm,137.88,275.76,make,"input side bored 26.0 for the shaft support, output side 52.0 for the output bearing - they are not interchangeable"
 Output flange / carrier,1,PA-CF (PA6-CF),76.0 dia x 6 mm,47.51,47.51,make,5 precision Ø8.05 mm through-sockets on Ø53.0 mm BCD (NO fused plastic pins; accepts separate DIN 6325 steel dowels)
 Output pin front bridge,1,PA-CF (PA6-CF),70.0 OD x 37.0 ID x 4.8 mm,14.03,14.03,make,Zero-support support ring (or 5 mm laser-cut steel via dxf/output_pin_bridge_laser_5mm.dxf) recessed in Stage 2 input_end_plate; double-supports all 5 Ø8x90 steel dowels
-Zero-CNC stock linear rod (replaces CNC shaft),1,Bearing steel 100Cr6,Ø10 x 120 mm hardened linear rod (HRC 60+),73.98,73.98,buy,Zero-CNC default: off-the-shelf hardened linear rod + 2x printed zero_cnc_cam_sleeve.stl pinned with 2x Ø3 DIN 6325 cross-pins (optional CNC Steel 1045 eccentric_shaft.step also included)
-Zero-CNC eccentric cam sleeve,2,PA-CF (PA6-CF),"Ø20 OD x 40 mm, e=2.7 mm",12.07,24.14,make,"Print 2 identical copies flat on Z=0 (ZERO supports), mount 180 deg opposed on steel rod with 2x Ø3 DIN 6325 cross-pins inside ball cam bearings"
-"Shaft spacer, input side",1,Steel 1045,10.06 bore x 14 x 2 mm,1.17,1.17,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
-"Shaft spacer, output side",1,Steel 1045,10.06 bore x 14 x 9 mm,5.26,5.26,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+Zero-Drill DIN 6885 keyed steel shaft,1,Steel C45 / 100Cr6,Ø10 x 120 mm DIN 6885 pre-keyed shaft (3x3 mm keyway),73.98,73.98,buy,100% Zero-CNC & Zero-Steel-Drilling: off-the-shelf pre-keyed shaft (NO transverse holes drilled!) + 2x printed keyed cam sleeves + DIN 6885 parallel key
+DIN 6885 parallel steel cam key,1,Steel C45 (DIN 6885-A),3 x 3 x 80 mm parallel key,5.65,5.65,buy,Locks BOTH 180-deg opposed cam sleeves onto pre-keyed shaft; axially trapped between shaft bearings (zero steel drilling!)
+DIN 6885 inter-stage coupler key,1,Steel C45 (DIN 6885-A),3 x 3 x 8 mm parallel key,0.57,0.57,buy,Locks Stage 2 Ø10 keyed shaft positively into interstage_shaft_coupler (zero steel drilling!)
+Zero-CNC keyed eccentric cam sleeve,2,PA-CF (PA6-CF),"Ø20 OD x 40 mm, e=2.7 mm, 3x3 keyway",12.07,24.14,make,Print 2 identical copies flat on Z=0 (ZERO supports); flip copy #2 upside-down (180 deg around Y) for exact 180-deg phasing on the SAME key!
+"Shaft spacer, input side",1,Steel 1045,10.1 bore x 14 x 2 mm,1.16,1.16,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+"Shaft spacer, output side",1,Steel 1045,10.1 bore x 14 x 9 mm,5.22,5.22,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
 Ring pin (dowel),9,Bearing steel 100Cr6,10 mm dia x 88 mm,53.98,485.81,buy,"carries a roller, captive between the two end plates"
 Output pin (dowel),5,Bearing steel 100Cr6,"8 m6 x 90 mm dowel pin, DIN 6325 / ISO 8734",35.51,177.55,buy,Double-supported hardened steel dowel: 4.0 mm in carrier + 81 mm rollers + 3.7 mm in front support bridge
 Tie bolt,6,Bearing steel 100Cr6,"M4 x 120 socket head cap screw, ISO 4762",12.27,73.60,buy,"head on the output end plate, through it, the barrel and the input end plate, on a 112.5 mm circle; 112 mm of grip"
@@ -20,4 +22,4 @@ Ring pin roller,81,bearing steel,HK1010 (10x14x10),3.83,310.03,buy,"over each ri
 Input shaft support,2,bearing steel,6000 (10x26x8),18.37,36.74,buy,"on the 10.0 mm shaft, in the 32.0 mm bore of the input end plate at one end and of the output carrier's boss at the other - 32 and 36 rpm respectively, sized on the faster; 353 N at 36 rpm, L10 1,042,127 h"
 Main output bearing,1,bearing steel,6808 (40x52x7),30.81,30.81,buy,"on the 40.0 mm carrier boss, in the 55.0 mm bore of the output end plate; 574 N at 4 rpm, L10 2,867,034 h"
 
-Assembled mass (g),2415.4
+Assembled mass (g),2421.2

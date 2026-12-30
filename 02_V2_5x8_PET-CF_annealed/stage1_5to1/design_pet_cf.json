@@ -6,7 +6,7 @@
     "pin_radius": 7.0,
     "eccentricity": 2.7,
     "lobes": 5,
-    "disc_thickness": 14.0,
+    "disc_thickness": 17.0,
     "disc_count": 2,
     "disc_gap": 1.0,
     "center_bore_diameter": 26.0,
@@ -25,7 +25,7 @@
     "process": "FDM 3D print",
     "offset_mode": "equidistant",
     "profile_clearance": 0.05,
-    "hole_clearance": 0.06,
+    "hole_clearance": 0.1,
     "position_tolerance": 0.0,
     "dxf_chord_tolerance": 0.005,
     "stl_linear_tolerance": 0.05,
@@ -76,10 +76,10 @@
     "ratio": 5,
     "output_reverses": true,
     "K1": 0.41538461538461546,
-    "output_hole_diameter": 13.46,
+    "output_hole_diameter": 13.5,
     "disc_outer_radius": 34.7,
     "housing_outer_radius": 52.0,
-    "stack_height": 29.0,
+    "stack_height": 35.0,
     "output_rpm": 32.0
   }
 }

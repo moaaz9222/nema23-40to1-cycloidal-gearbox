@@ -1,25 +1,27 @@
-"""V2 3D-printable (100% zero-support FDM, 100% Zero-CNC) cycloidal gearbox CAD module.
+"""V2.1 3D-printable (100% zero-support FDM, 100% Zero-CNC, 100% Zero-Steel-Drilling) cycloidal gearbox CAD module.
 
-All V2 upgrades addressing senior engineering review:
+All V2.1 upgrades:
   1. Strictly <= Ø120.0 mm max outer diameter everywhere (Stage 1 Ø104, Adapter Ø120, Stage 2 Ø120).
-  2. 100% Zero-CNC printable eccentric cam sleeves on off-the-shelf hardened linear rods (Ø8 mm S1, Ø10 mm S2)
-     running inside self-contained steel ball cam bearings (6803-2RS S1, 6804-2RS S2) — zero needle brinelling,
-     zero lathe required (optional machined Steel 1045 eccentric shafts remain compatible).
+  2. 100% Zero-CNC & 100% Zero-Steel-Drilling eccentric shafts: commercial off-the-shelf DIN 6885 pre-keyed
+     steel shafts (Ø8x70 mm w/ 2x2x32 steel key S1; Ø10x120 mm w/ 3x3x80 + 3x3x8 steel keys S2) + identical
+     overhang-free printed PA-CF cam sleeves (mount copy #2 flipped 180 deg around Y for exact 180-deg phasing
+     while keeping the keyway at +Y!) running inside self-contained ball cam bearings (6803-2RS S1, 6804-2RS S2).
+     NO lathe, NO mill, NO drilling hardened steel rods anywhere!
   3. Zero bare plastic on NEMA 23 motor shaft: Ø82 x 30 mm motor spacer houses a standard commercial metal
      Ø8 -> Ø8 mm rigid clamping coupler (Ø16 x 25 mm).
-  4. Socketed output carriers (NO fused plastic pins!) + separate DIN 6325 steel dowels + Stage 2 recessed
-     front support bridge (output_pin_bridge) inside Stage 2's input_end_plate.
-  5. Dual interchangeable output ends:
+  4. Socketed output carriers (NO fused plastic pins!) + separate DIN 6325 steel dowels (Ø8x40 S1, Ø8x90 S2)
+     + Stage 2 recessed front support bridge (output_pin_bridge) inside Stage 2's input_end_plate.
+  5. Dual interchangeable output ends (BOTH 100% Zero-Steel-Drilling):
        - Option A (RECOMMENDED): Heavy-duty Ø84 mm arm flange (4x M6 on Ø68 BCD, 6x Ø4x12 steel shear pins on
          Stage 2's Ø40 mm boss) + stationary NEMA 23 front frame plate with 10.0 mm axial bracket gap.
        - Option B (Drop-In): Exact NEMA 23 output faceplate (57.2x57.2 mm, 4x M5 captured nuts, Ø38.0x2.0 pilot,
-         608-2RS nose bearing) + internal Ø49 mm hub + hardened Ø8.0 mm D-flat steel shaft.
+         608-2RS nose bearing) + internal Ø49 mm keyed hub + hardened Ø8.0 mm keyed/D-flat steel shaft.
 
-Global Coordinate System (V2 5:1 x 8:1):
-  Z =  +82.0 .. +112.0 mm : NEMA 23 motor spacer (housing commercial metal Ø8->Ø8 rigid coupler)
-  Z =  +22.0 ..  +82.0 mm : Stage 1 V2 (5:1, OD 104 mm, R_bolt 49.0 mm, z_shift = +41.0, rot = 0 deg)
-  Z =    0.0 ..  +22.0 mm : Inter-stage housing adapter (OD 120.0 mm EXACTLY!) & shaft coupler
-  Z = -112.0 ..    0.0 mm : Stage 2 V2 (8:1, OD 120 mm, R_bolt 56.25 mm, z_shift = -93.0, rot = +30 deg)
+Global Coordinate System (V2.1 5:1 [t=17] x 8:1 [t=40]):
+  Z =  +88.0 .. +118.0 mm : NEMA 23 motor spacer (housing commercial metal Ø8->Ø8 rigid coupler)
+  Z =  +22.0 ..  +88.0 mm : Stage 1 V2.1 (5:1, OD 104 mm, t=17, R_bolt 49.0 mm, z_shift = +41.0, rot = 0 deg)
+  Z =    0.0 ..  +22.0 mm : Inter-stage housing adapter (OD 120.0 mm EXACTLY!) & keyed split-clamp shaft coupler
+  Z = -112.0 ..    0.0 mm : Stage 2 V2.1 (8:1, OD 120 mm, t=40, R_bolt 56.25 mm, z_shift = -93.0, rot = +30 deg)
   Z < -112.0 mm           : Output Option A (Ø84 arm flange + frame plate) OR Option B (NEMA 23 drop-in face)
 """
 from __future__ import annotations
@@ -68,10 +70,14 @@ def output_dowel_length(spec: GearSpec, has_bridge: bool = False) -> tuple[float
     """Return (standard DIN 6325 length mm, z_start in stage local coords) for steel output dowels."""
     if has_bridge:
         if spec.barrel_top >= 75.0:
-            # V2 Stage 2 (disc stack 0..81, bridge 81.3..86.1): standard Ø8 x 90 mm DIN 6325 dowel
+            # V2.1 Stage 2 (disc stack 0..81, bridge 81.3..86.1): standard Ø8 x 90 mm DIN 6325 dowel
             # Z_local = -5.0 .. +85.0 (4.0 mm in carrier plate + 81 mm discs + 3.7 mm in bridge!)
             return 90.0, -5.0
         return 60.0, -6.5
+    if spec.barrel_top >= 34.0:
+        # V2.1 Stage 1 (t=17, barrel_top=35.0): standard Ø8 x 40 mm DIN 6325 dowel!
+        # Z_local = -6.0 .. +34.0 (5.0 mm in carrier plate + 34 mm discs, 1.0 mm clear of both end plates!)
+        return 40.0, -6.0
     if spec.barrel_top <= 26.0:
         return 30.0, -6.0
     return 35.0, -6.5
@@ -136,9 +142,6 @@ def build_output_steel_pins(
 
 def _bridge_radii(spec: GearSpec, bores) -> tuple[float, float, float, float]:
     """Compute (recess_id, recess_od, bridge_id, bridge_od) with generous wall around bearings & ring pins."""
-    # Stage 2 V2 (R=45.5, obcd=26.5, 6000 OD=26, ring pin inner R=38.5):
-    # recess: ID 35.0 (4.5mm outside 6000), OD 72.0 (2.5mm inside ring pins)
-    # bridge: ID 37.0 (4.0mm inside Ø8 pin holes), OD 70.0 (4.5mm outside Ø8 pin holes)
     in_brg_od = bores.input_plate
     recess_id = max(34.0, in_brg_od + 9.0)
     recess_od = min(2.0 * (spec.pin_circle_radius - spec.pin_radius - 2.5), 74.0)
@@ -186,8 +189,17 @@ def build_stage2_output_pin_bridge(
 
 
 # =============================================================================
-# 2. 100% ZERO-CNC PRINTABLE ECCENTRIC CAM SLEEVES ON STOCK LINEAR RODS
+# 2. 100% ZERO-CNC & ZERO-STEEL-DRILLING KEYED ECCENTRIC CAM CARTRIDGES
 # =============================================================================
+def din6885_key_spec(rod_dia: float) -> tuple[float, float, float, float]:
+    """Return (key_w, key_h, shaft_depth_t1, hub_slot_top_y) per DIN 6885-A."""
+    if rod_dia <= 8.5:
+        # Ø8 mm shaft: 2x2 mm key, t1=1.2 mm in shaft, key top at R+0.8=4.80, printed hub slot top at 4.95 mm
+        return 2.0, 2.0, 1.2, rod_dia / 2.0 + 0.95
+    # Ø10 mm shaft: 3x3 mm key, t1=1.8 mm in shaft, key top at R+1.2=6.20, printed hub slot top at 6.40 mm
+    return 3.0, 3.0, 1.8, rod_dia / 2.0 + 1.40
+
+
 def build_zero_cnc_cam_sleeves(
     spec: GearSpec,
     rod_dia: float,
@@ -195,30 +207,48 @@ def build_zero_cnc_cam_sleeves(
     rod_z_max: float,
     add_journal_collars: bool = False,
 ) -> dict[str, cq.Workplane]:
-    """Build 100% Zero-CNC eccentric shaft assembly using an off-the-shelf hardened linear rod
-    (100Cr6, Ø8 mm for S1 or Ø10 mm for S2) + two identical overhang-free PA-CF cam sleeves
-    (180-deg phased, cross-pinned with Ø3 mm DIN 6325 dowels) running inside self-contained
-    ball cam bearings (6803-2RS / 6804-2RS). All parts in stage local coordinates!
+    """Build 100% Zero-CNC & Zero-Steel-Drilling eccentric shaft assembly using an off-the-shelf
+    DIN 6885-A pre-keyed steel shaft (Ø8x70 mm w/ 2x2 keyway S1, Ø10x120 mm w/ 3x3 keyway S2) +
+    two identical overhang-free PA-CF cam sleeves (keyway placed at +Y, 90 deg from ±X eccentricity,
+    so flipping copy #2 180 deg around Y gives exact 180-deg phase with >2.59 mm solid wall over keyway!)
+    + standard DIN 6885 steel parallel keys. ZERO lathe, ZERO drilling hardened steel!
+    All parts in stage local coordinates.
     """
-    cam_r = (spec.eccentric_cam_diameter - 0.06) / 2.0  # -0.03 mm radial slip/snug fit for ball bearing bore
+    cam_r = (spec.eccentric_cam_diameter - 0.06) / 2.0  # -0.03 mm radial snug fit for ball bearing bore
+    rod_r = rod_dia / 2.0
     rod_bore_r = (rod_dia + 0.12) / 2.0
     t = spec.disc_thickness
     g = spec.disc_gap
     e = spec.eccentricity
+    kw, kh, t1, hub_y_top = din6885_key_spec(rod_dia)
+    key_y_bot = rod_r - t1
 
-    # Stock hardened linear rod (with cross-pin bores centered in each disc)
-    z_pin1 = t / 2.0
-    z_pin2 = t + g + t / 2.0
-    rod = cq.Workplane("XY").workplane(offset=rod_z_min).circle(rod_dia / 2.0).extrude(rod_z_max - rod_z_min)
-    rod = rod.faces("<Z").edges().chamfer(0.5).faces(">Z").edges().chamfer(0.5)
-    for zp in (z_pin1, z_pin2):
-        # Cross-pin along X axis (runs straight through the thick side of the eccentric cam!)
-        rod = rod.cut(
-            cq.Workplane("YZ").workplane(offset=-rod_dia).center(0.0, zp).circle(3.0 / 2.0).extrude(2.0 * rod_dia)
-        )
+    # 1) Commercial off-the-shelf DIN 6885-A pre-keyed steel shaft (full-length recessed keyway at +Y; ZERO holes!)
+    rod = cq.Workplane("XY").workplane(offset=rod_z_min).circle(rod_r).extrude(rod_z_max - rod_z_min)
+    rod = rod.faces("<Z").edges().chamfer(0.4).faces(">Z").edges().chamfer(0.4)
+    shaft_slot_w = kw + 0.06
+    shaft_slot_h = rod_r + 1.0 - (key_y_bot - 0.02)
+    shaft_slot_cy = (key_y_bot - 0.02) + shaft_slot_h / 2.0
+    rod = rod.cut(
+        cq.Workplane("XY").workplane(offset=rod_z_min - 1.0)
+        .center(0.0, shaft_slot_cy).rect(shaft_slot_w, shaft_slot_h)
+        .extrude(rod_z_max - rod_z_min + 2.0)
+    )
 
-    # Cam 1 sleeve (shifted +e in X, Z = [0, t]) & Cam 2 sleeve (shifted -e in X, Z = [t+g, 2t+g])
-    # Both sleeves are IDENTICAL parts rotated 180 deg! Print flat on Z=0 with ZERO overhangs!
+    # 2) Standard DIN 6885-A parallel steel cam key (locks BOTH Cam 1 & Cam 2, trapped axially between shaft bearings!)
+    if rod_dia <= 8.5:
+        cam_key_z0, cam_key_len = 1.5, 32.0   # 2x2x32 mm DIN 6885 steel key (S1 barrel_top=35.0)
+    else:
+        cam_key_z0, cam_key_len = 0.5, 80.0   # 3x3x80 mm DIN 6885 steel key (S2 barrel_top=81.0)
+    cam_key = (
+        cq.Workplane("XY").workplane(offset=cam_key_z0)
+        .center(0.0, key_y_bot + kh / 2.0).rect(kw, kh).extrude(cam_key_len)
+    )
+    cam_key = cam_key.faces("<Z").edges().chamfer(0.2).faces(">Z").edges().chamfer(0.2)
+
+    # 3) Cam 1 sleeve (shifted +e in X, Z = [0, t]) & Cam 2 sleeve (shifted -e in X, Z = [t+g, 2t+g])
+    # Keyway sits at +Y (90 deg to ±X), so copy #2 is literally copy #1 flipped upside-down (180 deg around Y)!
+    hub_slot_w = kw + 0.24
     def make_sleeve(z0: float, sign: float) -> cq.Workplane:
         s = (
             cq.Workplane("XY").workplane(offset=z0)
@@ -227,35 +257,50 @@ def build_zero_cnc_cam_sleeves(
         s = s.faces("<Z").edges().chamfer(0.4).faces(">Z").edges().chamfer(0.4)
         # Centered rod bore at (0, 0)
         s = s.cut(cq.Workplane("XY").workplane(offset=z0 - 1.0).circle(rod_bore_r).extrude(t + 2.0))
-        # Through Ø3.05 mm cross-pin bore along X (passes right through the thick 7+ mm lobe wall!)
+        # DIN 6885 keyway slot along +Y (ZERO overhangs, prints vertically flat on Z=0!)
         s = s.cut(
-            cq.Workplane("YZ").workplane(offset=-cam_r - e - 2.0)
-            .center(0.0, z0 + t / 2.0).circle(3.05 / 2.0).extrude(2.0 * (cam_r + e + 2.0))
+            cq.Workplane("XY").workplane(offset=z0 - 1.0)
+            .center(0.0, hub_y_top / 2.0).rect(hub_slot_w, hub_y_top)
+            .extrude(t + 2.0)
         )
         return s
 
     out = {
         "zero_cnc_steel_rod": rod,
+        "zero_cnc_cam_key": cam_key,
         "zero_cnc_cam_1": make_sleeve(0.0, +1.0),
         "zero_cnc_cam_2": make_sleeve(t + g, -1.0),
     }
 
-    # Central 1.0 mm thrust separator washer between Cam 1 & Cam 2 (Z = t .. t+g)
+    # Stage 2 coupler steel key (3x3x8 mm DIN 6885, local Z=94.5..102.5 -> global Z=+1.5..+9.5 inside coupler!)
+    if rod_dia > 8.5 and rod_z_max >= 102.5:
+        cpl_key = (
+            cq.Workplane("XY").workplane(offset=94.5)
+            .center(0.0, key_y_bot + kh / 2.0).rect(kw, kh).extrude(8.0)
+        )
+        cpl_key = cpl_key.faces("<Z").edges().chamfer(0.2).faces(">Z").edges().chamfer(0.2)
+        out["zero_cnc_coupler_key"] = cpl_key
+
+    # 4) Central 1.0 mm keyed separator washer between Cam 1 & Cam 2 (Z = t .. t+g)
+    sep_od = rod_dia + (6.0 if rod_dia <= 8.5 else 7.0)
     sep = (
         cq.Workplane("XY").workplane(offset=t + 0.05)
-        .circle((rod_dia + 5.0) / 2.0).circle(rod_bore_r)
+        .circle(sep_od / 2.0).circle(rod_bore_r)
         .extrude(g - 0.10)
+    )
+    sep = sep.cut(
+        cq.Workplane("XY").workplane(offset=t - 0.5)
+        .center(0.0, hub_y_top / 2.0).rect(hub_slot_w, hub_y_top)
+        .extrude(g + 1.0)
     )
     out["zero_cnc_cam_spacer"] = sep
 
     if add_journal_collars:
-        # Stage 1: Ø8 -> Ø12 printed PA-CF bearing collars so stock Ø8 rod fits inside 6801 (12x21x5) bearings!
-        # Lower collar spans output 6801 (Z=-15.5..-10.5) + lower spacer (Z=-10.5..0.0)
-        # Upper collar spans upper spacer (Z=29.0..32.5) + input 6801 (Z=32.5..37.5)
+        # Stage 1: Ø8 -> Ø12 printed PA-CF bearing collars seating inside 6801 (12x21x5) bearings
         jr = (spec.input_shaft_diameter - 0.06) / 2.0  # Ø11.94 mm snug fit in 6801 12 mm bore
         c_out = (
-            cq.Workplane("XY").workplane(offset=-15.5)
-            .circle(jr).circle(rod_bore_r).extrude(15.45)
+            cq.Workplane("XY").workplane(offset=rod_z_min)
+            .circle(jr).circle(rod_bore_r).extrude(-0.05 - rod_z_min)
         )
         c_in = (
             cq.Workplane("XY").workplane(offset=spec.barrel_top + 0.05)
@@ -400,10 +445,11 @@ def build_interstage_shaft_coupler(
     s2: GearSpec,
     stage2_rot_deg: float = STAGE2_ROT_DEG,
 ) -> cq.Workplane:
-    """Zero-support coaxial split-clamp shaft coupler (Global Z = [1.0, 21.0], H = 20.0 mm).
+    """Zero-support coaxial split-clamp + DIN 6885 keyed shaft coupler (Global Z = [1.0, 21.0], H = 20.0 mm).
     Top socket (Z=13.5..21.0): Ø30.20 mm split-clamp + 2x radial pinning holes on Stage 1 Ø30 boss.
-    Bottom socket (Z=1.0..10.5): Ø10.15 mm bore + Ø3.05 mm through cross-pin bore + M4 set screw
-      locking onto Stage 2's stock Ø10.0 mm hardened linear rod!
+    Bottom socket (Z=1.0..10.2): Ø10.15 mm bore + DIN 6885 3x3 mm keyway slot (aligned at stage2_rot_deg + 90 deg,
+      accepting standard 3x3x8 mm steel key!) + M4 tangential split-clamp + M4 radial set-screw locking positively
+      onto Stage 2's commercial Ø10x120 mm pre-keyed steel shaft with ZERO steel drilling!
     Print orientation: Z = 1.0 face DOWN on bed (ZERO overhangs, ZERO supports!).
     """
     z_bot, z_top = 1.0, ADAPTER_HEIGHT - 1.0  # 1.0 .. 21.0 (H = 20.0 mm)
@@ -431,11 +477,22 @@ def build_interstage_shaft_coupler(
         .circle(d_s1 / 2.0).extrude(z_top - z_web_top + 1.0)
     )
 
-    # Bottom Ø10.15 mm bore (Stage 2 stock Ø10 mm linear rod)
+    # Bottom Ø10.15 mm bore (Stage 2 commercial Ø10x120 mm pre-keyed steel shaft)
     body = body.cut(
         cq.Workplane("XY").workplane(offset=z_bot - 1.0)
         .circle(d_s2 / 2.0).extrude(z_web_bot - z_bot + 1.0)
     )
+
+    # DIN 6885 3x3 mm keyway slot in bottom bore (Stage 2 local +Y rotated by stage2_rot_deg -> global 120 deg,
+    # 90 deg perpendicular to both clamp split slot [210 deg] and M4 set-screw [30 deg]!)
+    kw, _, _, hub_y_top = din6885_key_spec(s2.input_shaft_diameter)
+    key_slot = (
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0)
+        .center(0.0, hub_y_top / 2.0).rect(kw + 0.24, hub_y_top)
+        .extrude(z_web_bot - z_bot + 1.0)
+        .rotate((0, 0, 0), (0, 0, 1), stage2_rot_deg)
+    )
+    body = body.cut(key_slot)
 
     # Radial clamping split slot (1.8 mm wide) along ear_ang
     split = (
@@ -445,7 +502,7 @@ def build_interstage_shaft_coupler(
     )
     body = body.cut(split)
 
-    # Two tangential M4x25 clamping bolts (Z=5.5 for Stage 2 rod, Z=17.2 for Stage 1 boss)
+    # Two tangential M4x25 clamping bolts (Z=5.5 for Stage 2 keyed shaft, Z=17.2 for Stage 1 boss)
     hex_d = 2.0 * 7.3 / math.sqrt(3.0)
     for z_bolt in (5.5, 17.2):
         r_bolt = 21.0
@@ -466,15 +523,7 @@ def build_interstage_shaft_coupler(
         )
         body = body.cut(bolt_hole).cut(nut_pocket).cut(head_seat)
 
-    # Through Ø3.05 mm cross-pin bore at Z=5.5 perpendicular to ear_ang (locks Stage 2 Ø10 steel rod positively!)
-    cross_pin = (
-        cq.Workplane("YZ").workplane(offset=-OD / 2.0 - 2.0)
-        .center(0.0, 5.5).circle(3.05 / 2.0).extrude(OD + 4.0)
-        .rotate((0, 0, 0), (0, 0, 1), stage2_rot_deg + 90.0)
-    )
-    body = body.cut(cross_pin)
-
-    # Radial M4 set-screw + captured M4 hex nut slot directly onto Stage 2 Ø10 rod D-flat
+    # Radial M4 set-screw + captured M4 hex nut slot seating Stage 2 Ø10 shaft firmly against bore & 3x3 key
     set_hole = (
         cq.Workplane("YZ").workplane(offset=4.0)
         .center(0.0, 5.5).circle(4.2 / 2.0).extrude(25.0)
@@ -706,7 +755,9 @@ def build_output_608_bearing(s2: GearSpec) -> cq.Workplane:
 
 
 def build_output_8mm_shaft_adapter(s2: GearSpec) -> cq.Workplane:
-    """Compact concentric Ø49 x 16 mm internal hub (Option B) fitting Stage 2's Ø40 mm boss inside NEMA 23 faceplate."""
+    """Compact concentric Ø49 x 16 mm keyed internal hub (Option B) fitting Stage 2's Ø40 mm boss inside NEMA 23 faceplate.
+    100% Zero-Steel-Drilling: uses a DIN 6885 2x2x7 mm steel key + 4x M4 bolt pattern for commercial Ø8 flanged steel hub.
+    """
     z_top = -s2.envelope_length - 1.0   # -113.0 mm
     H = 16.0
     z_bot = z_top - H                   # -129.0 mm (0.5 mm clear of faceplate cone at -129.5)
@@ -716,7 +767,15 @@ def build_output_8mm_shaft_adapter(s2: GearSpec) -> cq.Workplane:
     body = cq.Workplane("XY").workplane(offset=z_bot).circle(OD / 2.0).extrude(H)
     body = body.faces("<Z").edges().chamfer(0.5).faces(">Z").edges().chamfer(0.5)
     body = body.cut(cq.Workplane("XY").workplane(offset=z_floor).circle((s2.hub_diameter + 0.20) / 2.0).extrude(z_top - z_floor + 1.0))
-    body = body.cut(cq.Workplane("XY").workplane(offset=z_bot - 1.0).circle(8.10 / 2.0).extrude(z_floor - z_bot + 2.0))
+    body = body.cut(cq.Workplane("XY").workplane(offset=z_bot - 1.0).circle(8.12 / 2.0).extrude(z_floor - z_bot + 2.0))
+
+    # DIN 6885 2x2 mm keyway slot along +Y (ZERO steel drilling!)
+    kw, _, _, hub_y_top = din6885_key_spec(8.0)
+    body = body.cut(
+        cq.Workplane("XY").workplane(offset=z_bot - 1.0)
+        .center(0.0, hub_y_top / 2.0).rect(kw + 0.24, hub_y_top)
+        .extrude(z_floor - z_bot + 1.5)
+    )
 
     # 4x M4 on Ø24.0 mm BCD with captured M4 hex nuts (for standard commercial Ø8 mm steel flanged coupler)
     flange_angles = (45.0, 135.0, 225.0, 315.0)
@@ -737,21 +796,39 @@ def build_output_8mm_shaft_adapter(s2: GearSpec) -> cq.Workplane:
             .rotate((0, 0, 0), (0, 0, 1), ang)
         )
 
-    # Optional Ø3.10 mm cross-pin bore at Z = -125.8 mm
-    body = body.cut(cq.Workplane("XZ").workplane(offset=-OD / 2.0 - 2.0).center(0.0, z_bot + 3.2).circle(3.10 / 2.0).extrude(OD + 4.0))
     return body
 
 
 def build_output_8mm_steel_shaft(s2: GearSpec) -> cq.Workplane:
-    """Hardened 100Cr6 / 4140 Ø8.0 x 51 mm output shaft protruding 22.0 mm past NEMA 23 face (Option B)."""
+    """Hardened 100Cr6 / 4140 Ø8.0 x 51 mm DIN 6885 keyed output shaft protruding 22.0 mm past NEMA 23 face (Option B).
+    100% Zero-Steel-Drilling: standard 2x2 mm recessed keyway at inner hub + 0.5 mm NEMA 23 D-flat at nose.
+    """
     z_in = -s2.envelope_length - 9.0    # -121.0 mm
     z_out = -s2.envelope_length - 60.0  # -172.0 mm (22.0 mm past Z=-150 NEMA 23 face!)
     r = 4.0
+    kw, _, t1, _ = din6885_key_spec(8.0)
+    key_y_bot = r - t1
     shaft = cq.Workplane("XY").workplane(offset=z_out).circle(r).extrude(z_in - z_out)
-    shaft = shaft.faces("<Z").edges().chamfer(0.5).faces(">Z").edges().chamfer(0.5)
+    shaft = shaft.faces("<Z").edges().chamfer(0.4).faces(">Z").edges().chamfer(0.4)
+    # Protruding nose NEMA 23 0.5 mm D-flat (Z = -172 .. -154)
     shaft = shaft.cut(cq.Workplane("XY").workplane(offset=z_out - 1.0).center(r - 0.5 + r, 0.0).rect(2 * r, 2 * r + 2).extrude(19.0))
-    shaft = shaft.cut(cq.Workplane("XZ").workplane(offset=-6.0).center(0.0, -s2.envelope_length - 13.8).circle(3.0 / 2.0).extrude(12.0))
+    # Inner hub DIN 6885 2x2 mm keyway along +Y (Z = -132 .. -121; zero drilled holes!)
+    slot_h = r + 1.0 - (key_y_bot - 0.02)
+    shaft = shaft.cut(
+        cq.Workplane("XY").workplane(offset=z_in - 11.0)
+        .center(0.0, (key_y_bot - 0.02) + slot_h / 2.0).rect(kw + 0.06, slot_h)
+        .extrude(12.0)
+    )
     return shaft
+
+
+def build_output_8mm_steel_key(s2: GearSpec) -> cq.Workplane:
+    """Standard DIN 6885 2x2x7 mm steel key locking Option B Ø8 output shaft inside output_8mm_shaft_adapter."""
+    kw, kh, t1, _ = din6885_key_spec(8.0)
+    key_y_bot = 4.0 - t1
+    z0 = -s2.envelope_length - 16.5  # -128.5 .. -121.5 mm (inside hub -129.0 .. -120.5)
+    k = cq.Workplane("XY").workplane(offset=z0).center(0.0, key_y_bot + kh / 2.0).rect(kw, kh).extrude(7.0)
+    return k.faces("<Z").edges().chamfer(0.2).faces(">Z").edges().chamfer(0.2)
 
 
 # =============================================================================
@@ -769,11 +846,16 @@ def build_fit_gauges(s1: GearSpec, s2: GearSpec) -> dict[str, cq.Workplane]:
     m6_pts = [(34.0 * math.cos(math.radians(a)), 34.0 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]
     g2 = g2.cut(cq.Workplane("XY").workplane(offset=-1).pushPoints(m6_pts).circle(6.4 / 2.0).extrude(4.0))
 
-    # 3) Bearing & pin tolerance bar (5 mm thick: Ø32 6804, Ø26 6000/6803, Ø22 608, Ø10.10 rod, Ø8.05 pin, Ø3.05 cross-pin)
-    g3 = cq.Workplane("XY").box(118.0, 42.0, 5.0, centered=(True, True, False))
-    for cx, dia in [(-38.0, 32.04), (-4.0, 26.04), (24.0, 22.04), (42.0, 10.10), (52.5, 8.05)]:
+    # 3) Bearing, keyed-shaft & pin tolerance bar (5 mm thick: Ø32 6804, Ø26 6000/6803, Ø22 608,
+    #    Ø10.12 + 3x3 DIN 6885 keyway, Ø8.12 + 2x2 DIN 6885 keyway, Ø8.05 output dowel socket!)
+    g3 = cq.Workplane("XY").box(126.0, 42.0, 5.0, centered=(True, True, False))
+    for cx, dia in [(-42.0, 32.04), (-8.0, 26.04), (20.0, 22.04), (40.0, 10.12), (54.5, 8.12)]:
         g3 = g3.cut(cq.Workplane("XY").workplane(offset=-1).center(cx, 0.0).circle(dia / 2.0).extrude(7.0))
-    g3 = g3.cut(cq.Workplane("XY").workplane(offset=-1).center(42.0, 14.0).circle(3.05 / 2.0).extrude(7.0))
+    # Keyway slots on Ø10.12 (3x3) and Ø8.12 (2x2) test bores
+    g3 = g3.cut(cq.Workplane("XY").workplane(offset=-1).center(40.0, 6.40 / 2.0).rect(3.24, 6.40).extrude(7.0))
+    g3 = g3.cut(cq.Workplane("XY").workplane(offset=-1).center(54.5, 4.95 / 2.0).rect(2.24, 4.95).extrude(7.0))
+    # Ø8.05 output steel dowel socket test bore
+    g3 = g3.cut(cq.Workplane("XY").workplane(offset=-1).center(54.5, -13.0).circle(8.05 / 2.0).extrude(7.0))
 
     # 4 & 5) 4 mm fast-print disc slices for Stage 1 & Stage 2 (verify rolling mesh before printing full height!)
     s1_slice = disc_solid(s1.model_copy(update={"disc_thickness": 4.0}), s1.disc_hole_phases[0], seat_bores(s1).disc)
@@ -789,7 +871,7 @@ def build_fit_gauges(s1: GearSpec, s2: GearSpec) -> dict[str, cq.Workplane]:
 
 
 # =============================================================================
-# 7. STAGE & FULL CONNECTED V2 ASSEMBLY BUILDERS
+# 7. STAGE & FULL CONNECTED V2.1 ASSEMBLY BUILDERS
 # =============================================================================
 def _add_stage_to_assembly(
     assy: cq.Assembly,
@@ -834,7 +916,8 @@ def _add_stage_to_assembly(
         rod_dia, rz0, rz1, collars = zero_cnc_rod_cfg
         zc = build_zero_cnc_cam_sleeves(spec, rod_dia, rz0, rz1, add_journal_collars=collars)
         for cname, cbody in zc.items():
-            col = cq.Color(0.75, 0.77, 0.80, 1.0) if "rod" in cname else cq.Color(0.88, 0.42, 0.14, 1.0)
+            is_steel = ("rod" in cname) or ("key" in cname)
+            col = cq.Color(0.75, 0.77, 0.80, 1.0) if is_steel else cq.Color(0.88, 0.42, 0.14, 1.0)
             sub.add(cbody, name=cname, color=col)
         if not collars:
             for name, body in spacer_parts(spec, bores).items():
@@ -905,9 +988,9 @@ def _add_stage_to_assembly(
 
 
 def _build_combined_tie_fasteners(s1: GearSpec, s2: GearSpec) -> tuple[cq.Workplane, cq.Workplane]:
-    """Combined M4 tie fasteners for V2 Ø120.0 mm assembly:
-    - Stage 1: 6x M4x80 SHCS (head inside adapter counterbore Z=8.0, nut on Stage 1 top Z=+82.0)
-    - Stage 2: 6x M4x150 threaded rod + 12x M4 nuts (bottom nut at Z=-122.0 on Option A/B front flange,
+    """Combined M4 tie fasteners for V2.1 Ø120.0 mm assembly:
+    - Stage 1 (t=17, env=66): 6x M4x85 SHCS (head inside adapter counterbore Z=8.0, nut on Stage 1 top Z=+88.0)
+    - Stage 2 (t=40, env=112): 6x M4x152 threaded rod + 12x M4 nuts (bottom nut at Z=-122.0 on Option A/B front flange,
       top nut openly seated on adapter ledge at Z=+22.0, flat-radial: R=52.75..59.78 mm, 100% <= Ø120.0 mm!).
     """
     m4 = size_named("M4")
@@ -915,7 +998,7 @@ def _build_combined_tie_fasteners(s1: GearSpec, s2: GearSpec) -> tuple[cq.Workpl
 
     R1 = s1.housing_bolt_radius
     s1_nut_z = ADAPTER_HEIGHT + s1.envelope_length
-    s1_len = 80.0
+    s1_len = 85.0 if s1.envelope_length >= 64.0 else 80.0
     for a in (0.0, 60.0, 120.0, 180.0, 240.0, 300.0):
         ar = math.radians(a)
         x, y = R1 * math.cos(ar), R1 * math.sin(ar)
@@ -928,10 +1011,8 @@ def _build_combined_tie_fasteners(s1: GearSpec, s2: GearSpec) -> tuple[cq.Workpl
     for a in (30.0, 90.0, 150.0, 210.0, 270.0, 330.0):
         ar = math.radians(a)
         x, y = R2 * math.cos(ar), R2 * math.sin(ar)
-        # Rod spans cleanly through bottom nut -> front flange -> Stage 2 -> adapter -> top nut
         rod = cq.Workplane("XY").workplane(offset=s2_head_z - 4.0).center(x, y).circle(2.0).extrude(s2_rod_len)
         bolts.append(rod.val())
-        # Orient M4 hex nuts flat-radial (flat angle = ar puts flats perpendicular to radius: R = 52.75..59.75 mm!)
         nuts.append(_hex_nut(m4, ar).moved(cq.Location(cq.Vector(x, y, ADAPTER_HEIGHT))))
         nuts.append(_hex_nut(m4, ar).moved(cq.Location(cq.Vector(x, y, s2_head_z - m4.nut_m))))
 
@@ -946,22 +1027,22 @@ def build_full_v2_assembly(
     s2: GearSpec,
     output_option: str = "flange84",
 ) -> cq.Assembly:
-    """Build ONE complete Zero-CNC, strictly Ø120.0 mm 40:1 V2 assembly.
+    """Build ONE complete Zero-CNC & Zero-Steel-Drilling, strictly Ø120.0 mm 40:1 V2.1 assembly.
     output_option: 'flange84' (Option A: Ø84 mm arm flange + NEMA 23 front frame plate)
-                   'nema23_8mm' (Option B: NEMA 23 drop-in faceplate + 608-2RS + Ø8 steel shaft)
+                   'nema23_8mm' (Option B: NEMA 23 drop-in faceplate + 608-2RS + keyed Ø8 steel shaft)
     """
     assy = cq.Assembly(name=f"cycloidal_v2_40to1_{output_option}")
 
     z_s1_shift = ADAPTER_HEIGHT - (-CARRIER_DROP - s1.output_flange_thickness - s1.housing_plate_thickness)
     z_s2_shift = -(s2.barrel_top + s2.housing_plate_thickness)
 
-    # Stage 1 Zero-CNC rod: local Z = -15.5 .. +49.5 (global +25.5 .. +90.5 -> 8.5 mm into metal Ø8->Ø8 coupler!)
+    # Stage 1 DIN 6885 keyed rod: local Z = -15.0 .. +55.0 (70.0 mm EXACT -> global +26..+96, 7.0 mm into metal Ø8->Ø8 coupler!)
     _add_stage_to_assembly(
         assy, s1, f"stage1_{s1.ratio}to1", z_shift=z_s1_shift, rot_deg=0.0,
         include_tie_bolts=False, use_front_bridge=False,
-        zero_cnc_rod_cfg=(8.0, -15.5, 49.5, True),
+        zero_cnc_rod_cfg=(8.0, -15.0, 55.0, True),
     )
-    # Stage 2 Zero-CNC rod: local Z = -17.0 .. +103.0 (global -110.0 .. +10.0 -> 9.0 mm into inter-stage coupler!)
+    # Stage 2 DIN 6885 keyed rod: local Z = -17.0 .. +103.0 (120.0 mm EXACT -> global -110..+10, 9.0 mm + 3x3x8 key in coupler!)
     _add_stage_to_assembly(
         assy, s2, f"stage2_{s2.ratio}to1", z_shift=z_s2_shift, rot_deg=STAGE2_ROT_DEG,
         include_tie_bolts=False, use_front_bridge=True,
@@ -985,5 +1066,6 @@ def build_full_v2_assembly(
         assy.add(build_output_608_bearing(s2), name="output_608_nose_bearing", color=cq.Color(0.55, 0.58, 0.62, 1.0))
         assy.add(build_output_8mm_shaft_adapter(s2), name="output_8mm_shaft_adapter", color=cq.Color(0.88, 0.42, 0.14, 1.0))
         assy.add(build_output_8mm_steel_shaft(s2), name="output_8mm_steel_shaft", color=cq.Color(0.75, 0.77, 0.80, 1.0))
+        assy.add(build_output_8mm_steel_key(s2), name="output_8mm_steel_key", color=cq.Color(0.60, 0.63, 0.68, 1.0))
 
     return assy

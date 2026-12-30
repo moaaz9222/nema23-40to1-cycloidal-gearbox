@@ -505,7 +505,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461405.391400463
+2461405.4538541664
   9
 $TDUCREATE
  40
@@ -513,7 +513,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461405.391400463
+2461405.4538541664
   9
 $TDUUPDATE
  40
@@ -945,11 +945,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B8A0D87C-1ECD-490C-BF64-AD71F8F029D4}
+{2AF0EBB7-608E-4FFF-9806-85AD6D624F13}
   9
 $VERSIONGUID
   2
-{638E5874-D27E-4150-8534-F6190167B2F3}
+{439AD829-D0BE-45D9-A24E-82E61042628F}
   9
 $EXTNAMES
 290
@@ -5615,7 +5615,7 @@ AcDbCircle
  30
 0.0
  40
-1.53
+1.55
   0
 LINE
   5
@@ -5683,7 +5683,7 @@ AcDbCircle
  30
 0.0
  40
-1.53
+1.55
   0
 LINE
   5
@@ -6475,7 +6475,7 @@ AcDbText
  40
 1.7333333333333334
   1
-input end plate  OD 104  bore 21 x 8.5 deep from the inside, through 16.5  |  2 x 3.06 dowel  |  6 x 4.5 (M4) tie on BC 98  |  register 38.1 x 1.6 deep  |  NEMA 23 (8mm): 4 x 5.5 on 47.14 square
+input end plate  OD 104  bore 21 x 8.5 deep from the inside, through 16.5  |  2 x 3.1 dowel  |  6 x 4.5 (M4) tie on BC 98  |  register 38.1 x 1.6 deep  |  NEMA 23 (8mm): 4 x 5.5 on 47.14 square
  11
 -52.0
  21
@@ -7587,7 +7587,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T09:23:37.132894+00:00
+1.4.5 @ 2026-12-30T10:53:33.125658+00:00
   0
 VISUALSTYLE
   5
@@ -8299,7 +8299,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T09:23:37.141956+00:00
+1.4.5 @ 2026-12-30T10:53:33.135698+00:00
   0
 ENDSEC
   0

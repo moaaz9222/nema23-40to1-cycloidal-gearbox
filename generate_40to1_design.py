@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Reproducible V2 generator for all ranked 40:1 NEMA 23 cycloidal gearbox variants.
+"""Reproducible V2.1 generator for all ranked 40:1 NEMA 23 cycloidal gearbox variants.
 
-V2 Engineering Upgrades:
-  - #1 BEST CHOICE (V2 5:1 x 8:1 PA-CF):
-      * Clearance-derated continuous capacity = 17.46 Nm (> 14.50 Nm run & 13.49 Nm static; up from 6.32 Nm!)
+V2.1 Engineering Upgrades (Zero-CNC + Zero-Steel-Drilling):
+  - #1 BEST CHOICE (V2.1 5:1 x 8:1 PA-CF):
+      * True system clearance-derated capacity = 17.46 Nm (+20.4% above 14.50 Nm run; Stage 1 t=17 mm gives
+        2.723 Nm -> 20.35 Nm reflected so Stage 1 is NO LONGER a bottleneck!)
       * Ideal continuous capacity = 22.60 Nm (> 22.00 Nm design), Momentary yield = 80.6 Nm (3.66x design)
+      * Uniform, FDM-friendly 0.050 mm TRUE radial clearances everywhere (profile 0.05 rad, hole 0.10 dia = 0.050 rad)
+        plus drop-in tight (0.040 mm rad) & loose (0.070 mm rad) disc tiers
       * Strictly <= Ø120.0 mm outer diameter everywhere (Stage 1 Ø104, Adapter Ø120, Stage 2 Ø120)
-      * Ball cam bearings (6803-2RS S1, 6804-2RS S2) enabling 100% Zero-CNC printable PA-CF eccentric
-        cam sleeves on off-the-shelf Ø8 mm / Ø10 mm hardened steel linear rods (optional CNC shaft STEP retained)
-      * Socketed output carriers + separate DIN 6325 steel dowels + Stage 2 recessed front support bridge
-      * Dual interchangeable output ends: Option A heavy-duty Ø84 mm arm flange (4x M6 on Ø68 BCD + NEMA 23
-        front frame plate with 10 mm bracket clearance) AND Option B exact NEMA 23 drop-in faceplate (Ø8 steel shaft)
-      * Calibration fit-check kit (fit/) + 3 drop-in disc clearance tiers (tight 3.8 mm / standard 4.7 mm / loose 6.5 mm)
+      * 100% Zero-CNC & Zero-Steel-Drilling: commercial off-the-shelf DIN 6885 pre-keyed shafts
+        (Ø8x70 mm w/ 2x2x32 steel key S1; Ø10x120 mm w/ 3x3x80 + 3x3x8 steel keys S2) + identical overhang-free
+        printed PA-CF cam sleeves (flipped 180 deg around Y for exact 180-deg phasing!) inside self-contained
+        ball cam bearings (6803-2RS S1, 6804-2RS S2) — zero lathe, zero drilling hardened steel!
+      * Socketed output carriers + separate DIN 6325 steel dowels (Ø8x40 S1, Ø8x90 S2) + Stage 2 recessed
+        front support bridge (+ 5 mm laser-cut steel DXF)
+      * Dual interchangeable output ends: Option A heavy-duty Ø84 mm arm flange (4x M6 on Ø68 BCD, 10 mm gap)
+        AND Option B exact NEMA 23 drop-in faceplate (drill-free keyed Ø8 steel shaft + commercial steel hub)
 """
 from __future__ import annotations
 
@@ -71,18 +76,18 @@ def register_custom_hardware() -> None:
 
 
 # =============================================================================
-# V2 PRIMARY ARCHITECTURE: 5:1 (Ø104 mm) x 8:1 (Ø120 mm) = 40:1 Zero-CNC
+# V2.1 PRIMARY ARCHITECTURE: 5:1 (Ø104 mm, t=17) x 8:1 (Ø120 mm, t=40) = 40:1
 # =============================================================================
 def make_v2_s1_5to1(
     mat: str = "PA-CF (PA6-CF)",
     current_A: float = 2.2,
     profile_clearance: float = 0.05,
-    hole_clearance: float = 0.06,
+    hole_clearance: float = 0.10,
 ) -> GearSpec:
-    """V2 Stage 1 (5:1, OD = 104.0 mm, R_bolt = 49.0 mm, 6803-2RS ball cam bearings)."""
+    """V2.1 Stage 1 (5:1, OD = 104.0 mm, t = 17.0 mm, Cap_clr = 2.72 Nm -> 20.35 Nm reflected, 6803-2RS)."""
     return GearSpec(
         lobes=5, pin_circle_radius=39.0, pin_radius=7.0, eccentricity=2.7,
-        disc_thickness=14.0, disc_count=2, disc_gap=1.0,
+        disc_thickness=17.0, disc_count=2, disc_gap=1.0,
         input_shaft_diameter=12.0, eccentric_cam_diameter=17.0, center_bore_diameter=26.0,
         output_bolt_circle_radius=21.5, output_pin_count=6, output_pin_diameter=8.0,
         housing_wall=6.0, end_plate_thickness=12.0, output_hub_diameter=30.0,
@@ -105,9 +110,9 @@ def make_v2_s1_5to1(
 def make_v2_s2_8to1(
     mat: str = "PA-CF (PA6-CF)",
     profile_clearance: float = 0.05,
-    hole_clearance: float = 0.06,
+    hole_clearance: float = 0.10,
 ) -> GearSpec:
-    """V2 Stage 2 (8:1, OD = 120.0 mm, R_bolt = 56.25 mm, Cap_clr = 17.46 Nm, 6804-2RS + 6000 + 6808)."""
+    """V2.1 Stage 2 (8:1, OD = 120.0 mm, t = 40.0 mm, Cap_clr = 17.46 Nm, 0.050 mm true radial clearances)."""
     return GearSpec(
         lobes=8, pin_circle_radius=45.5, pin_radius=7.0, eccentricity=2.7,
         disc_thickness=40.0, disc_count=2, disc_gap=1.0,

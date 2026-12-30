@@ -1,18 +1,18 @@
-V2 Exported Disc STL Kinematic Clearance Verification
-========================================================
+V2.1 Exported Disc STL Kinematic Clearance Verification
+==========================================================
 Method: Direct vertex-to-roller minimum distance on Z=0 exported STL faces
         at 0.5-deg input steps over one full output revolution per stage.
 Note  : profile_clearance is radial; hole_clearance is diametral (radial = hole_clearance / 2).
 
-Tier: tight (ring 0.04 rad / hole 0.05 dia = 0.025 rad)
-  Stage 1 (5:1) : min_ring_gap = 0.0365 mm (nom 0.040 rad), min_output_gap = 0.0250 mm (nom 0.025 rad)  [PASS]
-  Stage 2 (8:1) : min_ring_gap = 0.0375 mm (nom 0.040 rad), min_output_gap = 0.0250 mm (nom 0.025 rad)  [PASS]
+Tier: tight (ring 0.040 rad / hole 0.08 dia = 0.040 rad)
+  Stage 1 (5:1) : min_ring_gap = 0.0365 mm (nom 0.040 rad), min_output_gap = 0.0400 mm (nom 0.040 rad)  [PASS]
+  Stage 2 (8:1) : min_ring_gap = 0.0375 mm (nom 0.040 rad), min_output_gap = 0.0400 mm (nom 0.040 rad)  [PASS]
 
-Tier: standard (ring 0.05 rad / hole 0.06 dia = 0.030 rad)
-  Stage 1 (5:1) : min_ring_gap = 0.0466 mm (nom 0.050 rad), min_output_gap = 0.0300 mm (nom 0.030 rad)  [PASS]
-  Stage 2 (8:1) : min_ring_gap = 0.0475 mm (nom 0.050 rad), min_output_gap = 0.0300 mm (nom 0.030 rad)  [PASS]
+Tier: standard (ring 0.050 rad / hole 0.10 dia = 0.050 rad)
+  Stage 1 (5:1) : min_ring_gap = 0.0466 mm (nom 0.050 rad), min_output_gap = 0.0500 mm (nom 0.050 rad)  [PASS]
+  Stage 2 (8:1) : min_ring_gap = 0.0475 mm (nom 0.050 rad), min_output_gap = 0.0500 mm (nom 0.050 rad)  [PASS]
 
-Tier: loose (ring 0.07 rad / hole 0.14 dia = 0.070 rad)
+Tier: loose (ring 0.070 rad / hole 0.14 dia = 0.070 rad)
   Stage 1 (5:1) : min_ring_gap = 0.0666 mm (nom 0.070 rad), min_output_gap = 0.0700 mm (nom 0.070 rad)  [PASS]
   Stage 2 (8:1) : min_ring_gap = 0.0676 mm (nom 0.070 rad), min_output_gap = 0.0700 mm (nom 0.070 rad)  [PASS]
 
