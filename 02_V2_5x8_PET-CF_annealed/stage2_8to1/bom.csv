@@ -1,0 +1,23 @@
+Part,Qty,Material,Size,Mass each (g),Mass total (g),Make/Buy,Note
+Cycloidal disc 1,1,PET-CF (annealed),82.4 dia x 40 mm,139.46,139.46,make,reference hole pattern - NOT interchangeable with the others
+Cycloidal disc 2,1,PET-CF (annealed),82.4 dia x 40 mm,139.46,139.46,make,hole pattern rotated -22.500 deg - NOT interchangeable
+Ring housing,1,PET-CF (annealed),120.0 dia x 88 mm,454.48,454.48,make,9 pin pockets on a 91 mm circle; bolted down - this is the fixed member
+Housing end plate,2,PET-CF (annealed),120.0 dia x 12 mm,154.67,309.34,make,"input side bored 26.0 for the shaft support, output side 52.0 for the output bearing - they are not interchangeable"
+Output flange / carrier,1,PET-CF (annealed),76.0 dia x 6 mm,53.29,53.29,make,5 precision Ø8.05 mm through-sockets on Ø53.0 mm BCD (NO fused plastic pins; accepts separate DIN 6325 steel dowels)
+Output pin front bridge,1,PET-CF (annealed),70.0 OD x 37.0 ID x 4.8 mm,15.74,15.74,make,Zero-support support ring (or 5 mm laser-cut steel via dxf/output_pin_bridge_laser_5mm.dxf) recessed in Stage 2 input_end_plate; double-supports all 5 Ø8x90 steel dowels
+Zero-CNC stock linear rod (replaces CNC shaft),1,Bearing steel 100Cr6,Ø10 x 120 mm hardened linear rod (HRC 60+),73.98,73.98,buy,Zero-CNC default: off-the-shelf hardened linear rod + 2x printed zero_cnc_cam_sleeve.stl pinned with 2x Ø3 DIN 6325 cross-pins (optional CNC Steel 1045 eccentric_shaft.step also included)
+Zero-CNC eccentric cam sleeve,2,PET-CF (annealed),"Ø20 OD x 40 mm, e=2.7 mm",13.54,27.08,make,"Print 2 identical copies flat on Z=0 (ZERO supports), mount 180 deg opposed on steel rod with 2x Ø3 DIN 6325 cross-pins inside ball cam bearings"
+"Shaft spacer, input side",1,Steel 1045,10.06 bore x 14 x 2 mm,1.17,1.17,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+"Shaft spacer, output side",1,Steel 1045,10.06 bore x 14 x 9 mm,5.26,5.26,make,slides on the shaft between a cam's face and the support's inner ring; it is what locates the shaft along its axis
+Ring pin (dowel),9,Bearing steel 100Cr6,10 mm dia x 88 mm,53.98,485.81,buy,"carries a roller, captive between the two end plates"
+Output pin (dowel),5,Bearing steel 100Cr6,"8 m6 x 90 mm dowel pin, DIN 6325 / ISO 8734",35.51,177.55,buy,Double-supported hardened steel dowel: 4.0 mm in carrier + 81 mm rollers + 3.7 mm in front support bridge
+Tie bolt,6,Bearing steel 100Cr6,"M4 x 120 socket head cap screw, ISO 4762",12.27,73.60,buy,"head on the output end plate, through it, the barrel and the input end plate, on a 112.5 mm circle; 112 mm of grip"
+Tie bolt nut,6,Bearing steel 100Cr6,"M4 hexagon nut, ISO 4032",0.75,4.48,buy,on the input end plate's outside face
+Plate dowel,4,Bearing steel 100Cr6,"3 m6 x 16 dowel pin, ISO 8734",0.88,3.53,buy,"two at each end, pressed into the barrel and a tight slide in the plate, on the 112.5 mm tie-bolt circle - they, not the bolts, are what put the plates' bearing seats on the ring's axis"
+Eccentric cam bearing,4,bearing steel,6804 (20x32x7),17.42,69.66,buy,"2x 6804-2RS flush at each face of each 40 mm disc (4 total) — self-contained steel inner & outer races, zero needle contact on PA-CF cam sleeve!"
+Output pin roller,50,bearing steel,HK0808 (8x12x8),2.55,127.59,buy,"over each output pin, 12 mm OD working surface running in the 17.5 mm hole, one per disc - 5 of them end to end to cover the 40 mm disc; 230 N at 36 rpm, L10 6,879,189 h"
+Ring pin roller,81,bearing steel,HK1010 (10x14x10),3.83,310.03,buy,"over each ring pin, 14.0 mm OD working surface, 81.0 mm long - 9 of them end to end per pin; 151 N at 23 rpm, L10 122,056,896 h"
+Input shaft support,2,bearing steel,6000 (10x26x8),18.37,36.74,buy,"on the 10.0 mm shaft, in the 32.0 mm bore of the input end plate at one end and of the output carrier's boss at the other - 32 and 36 rpm respectively, sized on the faster; 353 N at 36 rpm, L10 1,042,127 h"
+Main output bearing,1,bearing steel,6808 (40x52x7),30.81,30.81,buy,"on the 40.0 mm carrier boss, in the 55.0 mm bore of the output end plate; 574 N at 4 rpm, L10 2,867,034 h"
+
+Assembled mass (g),2539.1

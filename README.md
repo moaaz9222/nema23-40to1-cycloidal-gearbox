@@ -1,64 +1,64 @@
-# NEMA 23 — 40:1 Beltless Inline 3D-Printable Cycloidal Gearbox (All Ranked Variants)
+# NEMA 23 — 40:1 Zero-CNC 3D-Printable Inline Cycloidal Gearbox (V2 Release)
 
-> **Application:** Horizontal-axis robotic arm pitch joint — 5.0 kg uniform arm (550 mm), 13.49 N·m static gravity torque, **14.5 N·m running torque**, **22.0 N·m design torque (SF = 1.5)**, 3–5 RPM output.  
-> **Motor & Driver:** Usongshine `23HS5628-8.0` (NEMA 23, **Ø8.0 mm shaft**, 1.26 N·m @ 2.8 A, 0.9 Ω, 2.5 mH) + 24 V DC + DM542 stepper driver.  
-> **Generated & Verified With:** [`medinstech/cycloidgen`](https://github.com/medinstech/cycloidgen) v8.0.0 (all 74 engineering checks evaluated).
-
----
-
-## 🏆 Best Choice & Ranking — الترتيب والاختيار الأفضل
-
-![Connected 40:1 Assembly Preview](full_40to1_assembly_preview.png)
-
-> ### ★ #1 BEST CHOICE (الاختيار الأفضل): [`01_BEST_4x10_PA-CF/`](01_BEST_4x10_PA-CF/)
-> **Connected 2-Stage Inline `4:1 × 10:1 = 40:1` in PA-CF (PA6-CF) — Ready to Open in SolidWorks & 3D Print!**
-> - **✅ Fully Connected Single Assembly:** [`01_BEST_4x10_PA-CF/full_40to1_assembly.step`](01_BEST_4x10_PA-CF/full_40to1_assembly.step) (Stage 1 + Bellhousing Adapter + Split-Clamp Coupler + Stage 2 + **NEMA 23 Drop-In Output Faceplate** `57.2² / 4×M5 / Ø38 Pilot / 608-2RS` + Hardened Ø8.0 mm D-Flat Shaft — **0.0000 mm³ interference verified in 3D OCCT**).
-> - **✅ Zero-Support FDM Connection & NEMA 23 Output Parts:** [`interstage_housing_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_housing_adapter.stl) · [`interstage_shaft_coupler.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_shaft_coupler.stl) · [`nema23_output_faceplate.stl`](01_BEST_4x10_PA-CF/interstage_parts/nema23_output_faceplate.stl) · [`output_8mm_shaft_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_shaft_adapter.stl) + [`output_8mm_steel_shaft.step`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_steel_shaft.step) (guide in [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)).
-> - **✅ Fixed Socketed Output Carriers + Double-Supported Stage 2 Steel Dowels:** Replaced `cycloidgen`'s fused-pin `output_flange.stl` across all variants with precision **Ø8.05 mm through-sockets** accepting separate hardened **DIN 6325 steel dowels** (`6× Ø8×30` / `Ø8×35` Stage 1; `5× Ø8×60` Stage 2) + added a zero-support **Front Support Bridge** (`output_pin_bridge.stl`) recessed inside Stage 2's `input_end_plate.stl` — cutting Stage 2 socket stress **50×** (from `331 MPa` cantilever to `6.4 MPa` double-supported) with **0.000000 mm³ interference** across all 50 OCCT checks!
-> - **0 errors across all 74 checks** on both stages (Stage 2 has only 3 advisory warnings).
-> - **Highest continuous contact rating** among CF polymers (`17.29 N·m` rigid > 14.5 N·m run) + **48.7 N·m momentary yield torque** (`2.21×` the 22 N·m design load).
-> - **Lowest all-cycloidal backlash** (`61.9′` / `9.9 mm` tip wobble at 550 mm) and **10.86:1** reflected inertia ratio.
-> - **DM542 Current Cap:** Set to **2.2 A** → **32.9 N·m** output torque (`2.27×` running, safely below yield).
-
-![Fixed Socketed Carrier and Stage 2 Front Support Bridge](carrier_bridge_fix_preview.png)
-
-### Ranked Variants Summary (Best → Budget/Reference)
-
-| Rank | Folder | Architecture & Material | OD / Length / Mass | Continuous Cap. Rigid / Clr | Momentary / Yield | DM542 Current Cap | Eff. | Stiffness | Backlash (′ / mm @ 550 mm) | 74-Check Status | When to Choose (امتى تختاره؟) |
-| :---: |---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **#1 ★** | **[`01_BEST_4x10_PA-CF/`](01_BEST_4x10_PA-CF/)** | **4:1 × 10:1 · PA-CF (PA6-CF)** | **120 mm / 132 mm / 2.61 kg** | **17.29 / 6.32 N·m** | **48.7 N·m** | **2.2 A** *(passes even @ 2.8 A)* | **83.1%** | **2.99 N·m/′** | **61.9′ / 9.9 mm** | **PASS** (S1: 0E/5W · S2: **0E/3W**) | **BEST OVERALL (الأفضل عموماً):** أعلى سعة تلامس مستمرة + عزم خضوع ممتاز + أقل فضاوة في النسخ المطبوعة بالكامل |
-| **#2** | **[`02_4x10_PET-CF_annealed/`](02_4x10_PET-CF_annealed/)** | **4:1 × 10:1 · PET-CF (annealed)** | 120 mm / 132 mm / 2.75 kg | 15.62 / 5.53 N·m | 40.6 N·m | **2.2 A** *(required fuse)* | 83.1% | **3.24 N·m/′** | 61.9′ / 9.9 mm | **PASS** (S1: 0E/5W · S2: **0E/3W**) | **BEST FOR STIFFNESS & HUMIDITY (الأعلى صلابة وثبات أبعاد):** صفر امتصاص رطوبة + أعلى صلابة (+8% عن PA-CF)؛ يحتاج تلدين حراري |
-| **#3** | **[`03_5x8_PA-CF/`](03_5x8_PA-CF/)** | **5:1 × 8:1 · PA-CF (PA6-CF)** | 120 mm / 136 mm / 2.59 kg | 14.81 / 6.44 N·m | **66.1 N·m** | **2.2 A** *(passes even @ 2.8 A)* | **83.3%** | 2.78 N·m/′ | 67.3′ / 10.8 mm | **PASS** (S1: 0E/5W · S2: 0E/4W) | **BEST FOR SHOCK / CRASH LOADS (الأعلى تحملاً للصدمات):** عزم خضوع ضخم 66.1 N·m (3× عزم التصميم) لو الذراع معرض لخبطات قوية |
-| **#4** | **[`04_5x8_PET-CF_annealed/`](04_5x8_PET-CF_annealed/)** | **5:1 × 8:1 · PET-CF (annealed)** | 120 mm / 136 mm / 2.74 kg | 13.38 / 5.54 N·m | 59.3 N·m | **2.2 A** *(passes even @ 2.8 A)* | 83.3% | 3.07 N·m/′ | 67.3′ / 10.8 mm | **PASS** (S1: 0E/5W · S2: 0E/4W) | **HIGH SHOCK + ZERO MOISTURE (صدمات عالية بدون رطوبة):** يجمع عزم خضوع 59.3 N·m مع ثبات أبعاد PET-CF الملدّن |
-| **#5** | **[`05_HYBRID_COTS_5to1_Planetary_plus_8to1_PA-CF/`](05_HYBRID_COTS_5to1_Planetary_plus_8to1_PA-CF/)** | **COTS 5:1 Planetary + 8:1 PA-CF** | **120 mm / ~126 mm / ~2.18 kg** | 14.81 / 6.44 N·m | **66.1 N·m** | **2.2 A** | **~88.0%** | ~2.85 N·m/′ | **~58.4′ / 9.3 mm** | S2 **PASS** (0E/4W) | **LIGHTEST & MOST EFFICIENT HYBRID (الأخف والأعلى كفاءة):** ممتاز لو مستعد تشتري جيربوكس كوكبي جاهز 5:1 لـ NEMA 23 |
-| **#6** | **[`06_4x10_ABS-CF_budget_reference/`](06_4x10_ABS-CF_budget_reference/)** | **4:1 × 10:1 · ABS-CF** | 120 mm / 132 mm / 2.55 kg | 12.03 / 4.30 N·m | 30.6 N·m | **2.0 A max** | 83.1% | 2.82 N·m/′ | 61.9′ / 9.9 mm | **WARN** (`HERTZ_STRESS_RING`) | **NOT RECOMMENDED FOR 22 N·m (للمرجعية فقط / أحمال خفيفة):** إجهاد التلامس يتعدى المسموح عند 14.5 N·m مستمر؛ للنماذج الأولية الخفيفة فقط |
-| *Rejected* | *(Single-Stage 40:1 FDM — not exported)* | 40:1 Single-Stage (PET-CF) | 120 mm / 56 mm / 1.12 kg | 11.85 / 1.16 N·m | **14.5 N·m** | **FAIL** (1.0 A stalls) | 82.5% | 6.27 N·m/′ | 79.6′ / 12.7 mm | **FAIL** | **مرفوض هندسياً:** فشل في إجهاد التلامس، تركيز الحمل (10.2×)، الخضوع تحت حمل التشغيل، والفضاوة |
+> **Application:** Horizontal-axis robotic arm pitch joint — 5.0 kg uniform arm (550 mm), `13.49 N·m` static gravity torque, **`14.5 N·m` running torque**, **`22.0 N·m` design torque (SF = 1.5)**, 3–5 RPM output.  
+> **Motor & Driver:** Usongshine `23HS5628-8.0` (NEMA 23, **Ø8.0 mm shaft**, 1.26 N·m holding @ 2.8 A) + 24 V DC + DM542 stepper driver (`2.2 A` cap).  
+> **Print Process:** FDM with **`0.6 mm` hardened nozzle** (wide cycloidal lobes — no fragile `Mod 1.15` tiny gear tips!).  
+> **Verification:** `cycloidgen` v8.0.0 (0/74 errors) + **Exhaustive OCCT All-Solids Interference Check (`0 / 9,274` & `0 / 9,284` pairs)** + **0.5° Exported-STL Kinematic Check (`PASS`)** + **Worst-Case Sensitivity Screen (`sensitivity.csv`)**.
 
 ---
 
-## Live Kinematics Previews
+## 🏆 V2 `#1 ★ BEST CHOICE` — [`01_BEST_V2_5x8_PA-CF/`](01_BEST_V2_5x8_PA-CF/)
 
-### Architecture 1 — `4:1 × 10:1` (Ranks #1 ★, #2, #6)
-| Stage 1 (`4:1`, Ø110 × 56 mm, NEMA 23 Ø8 mm) | Stage 2 (`10:1`, Ø120 × 76 mm, Output) |
+![V2 Zero-CNC 40:1 Assembly, Core Cartridge, Option A Flange, Option B NEMA 23 Face](full_40to1_assembly_preview.png)
+
+> ### ★ #1 BEST CHOICE (V2 Zero-CNC): [`01_BEST_V2_5x8_PA-CF/`](01_BEST_V2_5x8_PA-CF/)
+> **Connected 2-Stage Inline `5:1 × 8:1 = 40:1` in PA-CF (PA6-CF) — 100% Zero-CNC, Zero-Support FDM, Strictly `Ø120.0 mm`!**
+> - **✅ Clearance-Derated Torque Solved (`17.46 N·m`):** Continuous capacity *after* clearance derating jumped **2.76×** from `6.32 N·m` → **`17.46 N·m`** (`+20%` above `14.50 N·m` running load; `Cap_id = 22.60 N·m`, **`Yield = 80.6 N·m`** = `3.66×` design load!). Even `options/loose/` (`0.07/0.14 mm`) retains **`17.53 N·m`**.
+> - **✅ 100% Zero-CNC / Zero-Lathe Default:** Stock hardened `100Cr6` linear rods (`Ø8 mm` S1, `Ø10 mm` S2) + overhang-free printed PA-CF cam sleeves pinned with `Ø3` DIN 6325 cross-pins inside **self-contained steel ball cam bearings (`6803-2RS` / `6804-2RS`)** — zero needle brinelling on plastic, plus a `$3` commercial metal `Ø8→Ø8` rigid coupler on the motor shaft (optional machined `1045` shaft STEPs remain compatible).
+> - **✅ Strictly `Ø120.000 mm` Max OD Everywhere:** Stage 1 (`Ø104 mm`) + Inter-Stage Adapter (**`Ø120.000 mm`**, shrunk from `126 mm`!) + Stage 2 (`Ø120.000 mm`) + Front Plate (`Ø120.000 mm`).
+> - **✅ Exhaustive OCCT & STL Verification:** **`0` interferences across `9,274` pairs** (Option A, `2,535` solids) and **`9,284` pairs** (Option B, `2,537` solids) + `0.5°` STL clearance check (`PASS` on all 3 disc tiers).
+> - **✅ Dual Interchangeable Output Ends (both included):**
+>   - **Option A (Recommended):** Heavy-duty **`Ø84 mm` bolted arm flange** (`4× M6` on `Ø68 BCD`, `6× Ø4×12` steel shear pins on `Ø40 mm` `6808`-supported boss — eliminates Ø8 shaft stress!) + NEMA 23 front frame plate with **`10.0 mm` axial bracket gap** ([`full_40to1_v2_flange84.step`](01_BEST_V2_5x8_PA-CF/full_40to1_v2_flange84.step)).
+>   - **Option B (NEMA 23 Drop-In):** Exact `57.2 × 57.2 mm` NEMA 23 output faceplate (`4× M5` captured nuts, `Ø38.0×2.0` pilot, `608-2RS` nose bearing, hardened `Ø8.0 mm` D-flat steel shaft) ([`full_40to1_v2_nema23_8mm.step`](01_BEST_V2_5x8_PA-CF/full_40to1_v2_nema23_8mm.step)).
+> - **✅ Calibration Fit-Check Kit (`fit/`) + 3 Drop-In Disc Tiers (`options/`):** `tight` (**`3.81 mm`** geometric tip reversal at 550 mm), `standard` (**`4.72 mm`**), `loose` (`7.96 mm`) — same housing & pins!
+> - **✅ Socketed Carriers + Double-Supported Stage 2 Bridge (+ Laser DXF):** Separate DIN 6325 steel dowels (`6× Ø8×35` S1, `5× Ø8×90` S2) + recessed Stage 2 `output_pin_bridge.stl` + [`output_pin_bridge_laser_5mm.dxf`](01_BEST_V2_5x8_PA-CF/stage2_8to1/dxf/output_pin_bridge_laser_5mm.dxf) ready for 5 mm steel laser cutting.
+> - **✅ High Efficiency (`83.4%`):** Requires only `~0.43 N·m` (run) / `~0.66 N·m` (design) at the NEMA 23 motor (`120–200 RPM`), keeping generous pull-out margin on 24 V!
+
+---
+
+### Ranked Variants Summary (V2 Zero-CNC → Compact Legacy References)
+
+| Rank | Folder | Architecture & Material | Max OD / Length / Mass | Continuous Cap. (Ideal / **With Clearance**) | Yield Torque | Eff. | Geometric Reversal @ 550 mm (Tight / Std) | Zero-CNC? | 74-Check + OCCT | When to Choose |
+| :---: |---|---|---:|---:|---:|---:|---:|:---:|---|---|
+| **#1 ★** | **[`01_BEST_V2_5x8_PA-CF/`](01_BEST_V2_5x8_PA-CF/)** | **V2 `5:1 × 8:1` · PA-CF (PA6-CF)** | **120.0 mm / 254 mm / ~3.25 kg** | **22.60 / `17.46 N·m`** | **80.6 N·m** | **83.4%** | **`3.81 / 4.72 mm`** | **✅ 100%** | **PASS (0E · 0/9,274 OCCT)** | **BEST OVERALL (V2):** أعلى سعة حقيقية بالخلوص (`17.46 N·m` > `14.5`) + صفر خراطة + قطر `120.0 mm` بالمللي + خياري الخرج `Ø84` و `NEMA 23` |
+| **#2** | **[`02_V2_5x8_PET-CF_annealed/`](02_V2_5x8_PET-CF_annealed/)** | **V2 `5:1 × 8:1` · PET-CF (annealed)** | 120.0 mm / 254 mm / ~3.42 kg | 20.41 / **`15.79 N·m`** | **80.6 N·m** | 83.4% | **`3.81 / 4.72 mm`** | **✅ 100%** | **PASS (0E · 0/9,274 OCCT)** | **ZERO MOISTURE & HIGH STIFFNESS:** ممتاز لو البيئة رطبة وعندك فرن تلدين (`Cap_clr = 15.79 N·m` > `14.5`) |
+| **#3** | **[`03_HYBRID_COTS_5to1_Planetary_plus_8to1_V2/`](03_HYBRID_COTS_5to1_Planetary_plus_8to1_V2/)** | **Hybrid: COTS 5:1 Planetary + V2 8:1 PA-CF** | 120.0 mm / ~192 mm / ~2.95 kg | 22.60 / **`17.46 N·m`** | **80.6 N·m** | **~88.0%** | **~`3.4 / 4.3 mm`** | **✅ 100%** | **S2 PASS (0E)** | **SHORTEST & MOST EFFICIENT:** لو هتشتري كوكبي جاهز 5:1 وتطبع المرحلة التانية V2 بس |
+| **#4** | [`04_COMPACT_4x10_PA-CF/`](04_COMPACT_4x10_PA-CF/) | Legacy Compact `4:1 × 10:1` · PA-CF | 126.0 mm / 192 mm / 2.61 kg | 17.29 / `6.32 N·m` ⚠️ | 48.7 N·m | 83.1% | 9.9 mm | ❌ Lathe | 0E *(low `Cap_clr`)* | **أحمال خفيفة / طول قصير فقط** (`< 6 N·m` مستمر — يُفضل `#1 V2` لذراع الـ 5 كجم) |
+| **#5** | [`05_COMPACT_4x10_PET-CF_annealed/`](05_COMPACT_4x10_PET-CF_annealed/) | Legacy Compact `4:1 × 10:1` · PET-CF | 126.0 mm / 192 mm / 2.75 kg | 15.62 / `5.53 N·m` ⚠️ | 40.6 N·m | 83.1% | 9.9 mm | ❌ Lathe | 0E *(low `Cap_clr`)* | مرجعي قصير فقط |
+| **#6** | [`06_COMPACT_4x10_ABS-CF_reference/`](06_COMPACT_4x10_ABS-CF_reference/) | Legacy Compact `4:1 × 10:1` · ABS-CF | 126.0 mm / 192 mm / 2.55 kg | 12.03 / `4.30 N·m` ⚠️ | 30.6 N·m | 83.1% | 9.9 mm | ❌ Lathe | WARN | للنماذج الأولية الخفيفة فقط |
+
+---
+
+## Live Kinematics Previews — V2 `#1 ★ BEST CHOICE` (`5:1 × 8:1`)
+
+| Stage 1 V2 (`5:1`, `Ø104 × 60 mm`, `6803-2RS`) | Stage 2 V2 (`8:1`, `Ø120 × 112 mm`, `6804-2RS` + `6808`) |
 | :---: | :---: |
-| ![Stage 1 4:1 Animation](01_BEST_4x10_PA-CF/stage1_4to1/motion.gif) | ![Stage 2 10:1 Animation](01_BEST_4x10_PA-CF/stage2_10to1/motion.gif) |
-
-### Architecture 2 — `5:1 × 8:1` (Ranks #3, #4, #5 Hybrid)
-| Stage 1 (`5:1`, Ø110 × 60 mm, NEMA 23 Ø8 mm) | Stage 2 (`8:1`, Ø120 × 76 mm, Output) |
-| :---: | :---: |
-| ![Stage 1 5:1 Animation](03_5x8_PA-CF/stage1_5to1/motion.gif) | ![Stage 2 8:1 Animation](03_5x8_PA-CF/stage2_8to1/motion.gif) |
+| ![Stage 1 V2 5:1 Animation](01_BEST_V2_5x8_PA-CF/stage1_5to1/motion.gif) | ![Stage 2 V2 8:1 Animation](01_BEST_V2_5x8_PA-CF/stage2_8to1/motion.gif) |
 
 ---
 
-## Quick Downloads for `#1 ★ BEST CHOICE` (`01_BEST_4x10_PA-CF/`)
+## Quick Links for `#1 ★ BEST CHOICE` (`01_BEST_V2_5x8_PA-CF/`)
 
-- **★ Full Connected 2-Stage SolidWorks Assembly (ONE STEP file):** [`01_BEST_4x10_PA-CF/full_40to1_assembly.step`](01_BEST_4x10_PA-CF/full_40to1_assembly.step) *(Stage 1 + Adapter + Coupler + Stage 2 + **NEMA 23 Drop-In Output Faceplate** + 608-2RS + Ø8.0 mm D-Flat Shaft — `0.0000 mm³` interference verified)*
-- **★ Zero-Support FDM Connection & NEMA 23 Output Parts (STEP + STL):** [`interstage_housing_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_housing_adapter.stl) · [`interstage_shaft_coupler.stl`](01_BEST_4x10_PA-CF/interstage_parts/interstage_shaft_coupler.stl) · [`nema23_output_faceplate.stl`](01_BEST_4x10_PA-CF/interstage_parts/nema23_output_faceplate.stl) · [`output_8mm_shaft_adapter.stl`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_shaft_adapter.stl) · [`output_8mm_steel_shaft.step`](01_BEST_4x10_PA-CF/interstage_parts/output_8mm_steel_shaft.step) · [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)
-- **Per-Stage SolidWorks STEP Assemblies:** [`stage1_4to1/assembly.step`](01_BEST_4x10_PA-CF/stage1_4to1/assembly.step) · [`stage2_10to1/assembly.step`](01_BEST_4x10_PA-CF/stage2_10to1/assembly.step) *(individual parts in `step/`)*
-- **3D Printable Assemblies (3MF / STL):** [`stage1_4to1/assembly.3mf`](01_BEST_4x10_PA-CF/stage1_4to1/assembly.3mf) · [`stage2_10to1/assembly.3mf`](01_BEST_4x10_PA-CF/stage2_10to1/assembly.3mf) *(bed-oriented STLs in `stl/`)*
-- **Bills of Materials (CSV):** [`stage1_4to1/bom.csv`](01_BEST_4x10_PA-CF/stage1_4to1/bom.csv) · [`stage2_10to1/bom.csv`](01_BEST_4x10_PA-CF/stage2_10to1/bom.csv)
-- **Engineering Datasheets (PDF):** [`stage1_4to1/report.pdf`](01_BEST_4x10_PA-CF/stage1_4to1/report.pdf) · [`stage2_10to1/report.pdf`](01_BEST_4x10_PA-CF/stage2_10to1/report.pdf)
-- **Full Engineering Report & Build Guide:** [`SUMMARY.md`](SUMMARY.md)
-- **Reproducible Scripts:** [`generate_40to1_design.py`](generate_40to1_design.py) · [`interstage_cad.py`](interstage_cad.py)
-
-Every 2-stage ranked folder (`01`, `02`, `03`, `04`, `06`) is **100% self-contained** with its own **`full_40to1_assembly.step`**, **`interstage_parts/` (STEP + zero-support STLs + NEMA 23 Drop-In Output Faceplate + Ø8.0 mm steel shaft)**, per-stage STEP/STL/3MF parts, DXF/SVG drawings, A3 PDF end-plate drawings, material-specific `bom.csv`, `report.pdf`, `report.json`, and `design_*.json`.
+- **★ Full Connected V2 SolidWorks Assemblies (`OD = 120.000 mm`, `0` OCCT overlaps):**
+  - Option A (Recommended `Ø84 mm` Arm Flange): [`full_40to1_v2_flange84.step`](01_BEST_V2_5x8_PA-CF/full_40to1_v2_flange84.step)
+  - Option B (Exact NEMA 23 Drop-In `Ø8 mm` Shaft): [`full_40to1_v2_nema23_8mm.step`](01_BEST_V2_5x8_PA-CF/full_40to1_v2_nema23_8mm.step)
+- **★ Independent Verification Reports (`inspection/`):**
+  - [`occt_static.txt`](01_BEST_V2_5x8_PA-CF/inspection/occt_static.txt) · [`stl_kinematics.txt`](01_BEST_V2_5x8_PA-CF/inspection/stl_kinematics.txt) · [`sensitivity.csv`](01_BEST_V2_5x8_PA-CF/inspection/sensitivity.csv) · [`ENGINEERING_V2.md`](ENGINEERING_V2.md)
+- **★ Start Here — Calibration Fit Gauges (`fit/`) & 3 Disc Tiers (`options/`):**
+  - [`fit/`](01_BEST_V2_5x8_PA-CF/fit/) · [`options/tight/`](01_BEST_V2_5x8_PA-CF/options/tight/) · [`options/loose/`](01_BEST_V2_5x8_PA-CF/options/loose/)
+- **★ Zero-Support FDM Parts & Laser-Cut Bridge DXF:**
+  - [`interstage_parts/`](01_BEST_V2_5x8_PA-CF/interstage_parts/) · [`output_pin_bridge_laser_5mm.dxf`](01_BEST_V2_5x8_PA-CF/stage2_8to1/dxf/output_pin_bridge_laser_5mm.dxf) · [`INTERSTAGE_ASSEMBLY_GUIDE.md`](INTERSTAGE_ASSEMBLY_GUIDE.md)
+- **★ Per-Stage BOMs & Engineering PDFs:**
+  - Stage 1: [`bom.csv`](01_BEST_V2_5x8_PA-CF/stage1_5to1/bom.csv) · [`report.pdf`](01_BEST_V2_5x8_PA-CF/stage1_5to1/report.pdf)
+  - Stage 2: [`bom.csv`](01_BEST_V2_5x8_PA-CF/stage2_8to1/bom.csv) · [`report.pdf`](01_BEST_V2_5x8_PA-CF/stage2_8to1/report.pdf)
+- **★ Reproducible CAD & Verification Scripts:** [`generate_40to1_design.py`](generate_40to1_design.py) · [`interstage_cad.py`](interstage_cad.py) · [`build_v2_release.py`](build_v2_release.py)

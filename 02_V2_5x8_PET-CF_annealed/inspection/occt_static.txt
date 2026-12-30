@@ -1,0 +1,18 @@
+V2 Exhaustive OCCT Pairwise Solid Interference Report
+========================================================
+
+Assembly: full_40to1_v2_flange84.step
+  Valid OCCT solids            : 2535
+  Maximum outer diameter       : 120.000 mm (strictly <= 120.000 mm)
+  Global Z span (motor to tip) : [-142.00, 112.00] mm (length = 254.00 mm)
+  Overlapping BBox pairs tested: 9274
+  Interferences (> 0.001 mm^3) : 0  [PASS]
+
+Assembly: full_40to1_v2_nema23_8mm.step
+  Valid OCCT solids            : 2537
+  Maximum outer diameter       : 120.000 mm (strictly <= 120.000 mm)
+  Global Z span (motor to tip) : [-172.00, 112.00] mm (length = 284.00 mm)
+  Overlapping BBox pairs tested: 9284
+  Interferences (> 0.001 mm^3) : 0  [PASS]
+
+Scope: Nominal CAD solids at exported phase; excludes thread helices, fit offsets, and unmodeled external brackets.
