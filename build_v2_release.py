@@ -36,6 +36,7 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_SOLID
@@ -140,9 +141,12 @@ def patch_stage_bundle(
         dxf_dir.mkdir(parents=True, exist_ok=True)
         cq.exporters.export(bridge_print.section(height=2.4), str(dxf_dir / "output_pin_bridge_laser_5mm.dxf"))
 
-    # 4) Zero-CNC & Zero-Steel-Drilling keyed eccentric cam sleeves (print 2 identical copies; flip #2 upside-down!)
-    rod_dia, rz0, rz1, collars = zero_cnc_cfg
-    zc = ic.build_zero_cnc_cam_sleeves(spec, rod_dia, rz0, rz1, add_journal_collars=collars)
+    # 4) Zero-CNC & Zero-Steel-Drilling DIN 6885-A keyed eccentric cam sleeves (print 2 identical copies; flip #2!)
+    rod_dia, rz0, rz1, collars = zero_cnc_cfg[:4]
+    bushings = zero_cnc_cfg[4] if len(zero_cnc_cfg) > 4 else False
+    zc = ic.build_zero_cnc_cam_sleeves(
+        spec, rod_dia, rz0, rz1, add_journal_collars=collars, add_6000_bushings=bushings
+    )
     cam_print = flat_on_z0(zc["zero_cnc_cam_1"], flip_x=False)
     export_part(
         cam_print,
@@ -189,11 +193,28 @@ def patch_stage_bundle(
                 cname,
                 cq.Color(0.88, 0.42, 0.14, 1.0),
             )
+    if bushings:
+        for bname in ("zero_cnc_bushing_output", "zero_cnc_bushing_input"):
+            export_part(
+                flat_on_z0(zc[bname]),
+                stage_dir / f"step/{bname}.step",
+                None,
+                bname,
+                cq.Color(0.75, 0.77, 0.80, 1.0),
+            )
+        for sname in ("zero_cnc_spacer_output", "zero_cnc_spacer_input"):
+            export_part(
+                flat_on_z0(zc[sname]),
+                stage_dir / f"step/{sname}.step",
+                stage_dir / f"stl/{sname}.stl",
+                sname,
+                cq.Color(0.88, 0.42, 0.14, 1.0),
+            )
 
     # 5) Export fixed Zero-CNC & Zero-Drill single-stage STEP assembly
     build_single_stage_v2_assy(spec, prefix, has_bridge, zero_cnc_cfg).export(str(stage_dir / "assembly.step"))
 
-    # 6) Update bom.csv with socketed carrier, DIN 6325 dowels, bridge, and DIN 6885 keyed shaft/keys
+    # 6) Update bom.csv with socketed carrier, DIN 6325 dowels, bridge, and DIN 6885-A keyed shaft/keys
     update_v2_bom(stage_dir / "bom.csv", spec, has_bridge, zero_cnc_cfg)
 
 
@@ -204,11 +225,13 @@ def update_v2_bom(bom_path: Path, spec: GearSpec, has_bridge: bool, zero_cnc_cfg
     dowel_mass_each = round(math.pi * 16.0 * dowel_len * 7.85 / 1000.0, 2)
     dowel_mass_tot = round(dowel_mass_each * spec.output_pin_count, 2)
     dens = 1.29 if "PET" in mat else (1.09 if "ABS" in mat else 1.15)
-    rod_dia, rz0, rz1, collars = zero_cnc_cfg
+    rod_dia, rz0, rz1, collars = zero_cnc_cfg[:4]
+    bushings = zero_cnc_cfg[4] if len(zero_cnc_cfg) > 4 else False
     rod_len = round(rz1 - rz0, 1)
     kw, kh, _, _ = ic.din6885_key_spec(rod_dia)
     rod_mass = round(math.pi * (rod_dia / 2.0) ** 2 * rod_len * 7.85 / 1000.0, 2)
-    key_len = 32.0 if rod_dia <= 8.5 else 80.0
+    is_stage2 = spec.barrel_top >= 75.0
+    key_len = 80.0 if is_stage2 else 32.0
     key_mass = round(kw * kh * key_len * 7.85 / 1000.0, 2)
 
     out_rows = []
@@ -221,40 +244,49 @@ def update_v2_bom(bom_path: Path, spec: GearSpec, has_bridge: bool, zero_cnc_cfg
             r[7] = f"{spec.output_pin_count} precision Ø8.05 mm through-sockets on Ø{2*spec.output_bolt_circle_radius:.1f} mm BCD (NO fused plastic pins; accepts separate DIN 6325 steel dowels)"
             out_rows.append(r)
             if has_bridge:
-                br_mass = round(12.2 * dens, 2)
+                br_mass = round(13.0 * dens, 2)
                 out_rows.append([
-                    "Output pin front bridge", "1", mat, "70.0 OD x 37.0 ID x 4.8 mm",
+                    "Output pin front bridge", "1", mat, "70.0 OD x 34.0 ID x 4.8 mm",
                     f"{br_mass:.2f}", f"{br_mass:.2f}", "make",
                     "Zero-support support ring (or 5 mm laser-cut steel via dxf/output_pin_bridge_laser_5mm.dxf) recessed in Stage 2 input_end_plate; double-supports all 5 Ø8x90 steel dowels"
                 ])
                 delta_mass += br_mass
         elif r[0] == "Eccentric input shaft":
             old_m = float(r[5])
-            r[0] = "Zero-Drill DIN 6885 keyed steel shaft"
+            r[0] = "Zero-Drill DIN 6885-A keyed steel shaft"
             r[2] = "Steel C45 / 100Cr6"
             r[3] = f"Ø{rod_dia:.0f} x {rod_len:.0f} mm DIN 6885 pre-keyed shaft ({kw:.0f}x{kh:.0f} mm keyway)"
             r[4] = f"{rod_mass:.2f}"
             r[5] = f"{rod_mass:.2f}"
             r[6] = "buy"
-            r[7] = "100% Zero-CNC & Zero-Steel-Drilling: off-the-shelf pre-keyed shaft (NO transverse holes drilled!) + 2x printed keyed cam sleeves + DIN 6885 parallel key"
+            r[7] = "100% Zero-CNC & Zero-Steel-Drilling: commercial off-the-shelf pre-keyed Ø8 shaft (unified across BOTH stages, ZERO holes drilled!)"
             out_rows.append(r)
             out_rows.append([
-                "DIN 6885 parallel steel cam key", "1", "Steel C45 (DIN 6885-A)",
-                f"{kw:.0f} x {kh:.0f} x {key_len:.0f} mm parallel key",
+                "DIN 6885-A parallel steel cam key", "1", "Steel C45 (DIN 6885-A)",
+                f"{kw:.0f} x {kh:.0f} x {key_len:.0f} mm rounded-end parallel key",
                 f"{key_mass:.2f}", f"{key_mass:.2f}", "buy",
-                "Locks BOTH 180-deg opposed cam sleeves onto pre-keyed shaft; axially trapped between shaft bearings (zero steel drilling!)"
+                f"Locks BOTH 180-deg opposed cam sleeves onto pre-keyed shaft (l_eff={key_len-kw:.0f} mm per DIN 6892); axially trapped between shaft bearings"
             ])
             delta_mass += key_mass
-            if rod_dia > 8.5:
-                ck_mass = round(3.0 * 3.0 * 8.0 * 7.85 / 1000.0, 2)
+            if is_stage2:
+                ck_mass = round(2.0 * 2.0 * 18.0 * 7.85 / 1000.0, 2)
                 out_rows.append([
-                    "DIN 6885 inter-stage coupler key", "1", "Steel C45 (DIN 6885-A)",
-                    "3 x 3 x 8 mm parallel key",
+                    "DIN 6885-A inter-stage coupler key", "1", "Steel C45 (DIN 6885-A)",
+                    "2 x 2 x 18 mm rounded-end parallel key",
                     f"{ck_mass:.2f}", f"{ck_mass:.2f}", "buy",
-                    "Locks Stage 2 Ø10 keyed shaft positively into interstage_shaft_coupler (zero steel drilling!)"
+                    "DIN 6892 verified: l_eff = 16.0 mm (even with Form A rounded ends!) -> 3.66 Nm key-only capacity (> 2.94 Nm design BEFORE clamp!)"
                 ])
                 delta_mass += ck_mass
-            cam_mass = round((10.5 if has_bridge else 3.4) * dens, 2)
+            if bushings:
+                bush_each = round(math.pi * (5.0**2 - 4.0**2) * 8.0 * 7.85 / 1000.0, 2)
+                out_rows.append([
+                    "0810 shaft reducer sleeve bushing", "2", "Steel / Bronze (ISO 3547)",
+                    "Ø8 ID x Ø10 OD x 8 mm cylindrical sleeve bushing",
+                    f"{bush_each:.2f}", f"{2*bush_each:.2f}", "buy",
+                    "Standard off-the-shelf 0810 bushings seating Stage 2 Ø8 keyed shaft inside the two 6000 (10x26x8) shaft bearings (zero thin plastic sleeves!)"
+                ])
+                delta_mass += 2 * bush_each
+            cam_mass = round((7.8 if has_bridge else 3.4) * dens, 2)
             out_rows.append([
                 "Zero-CNC keyed eccentric cam sleeve", "2", mat,
                 f"Ø{spec.eccentric_cam_diameter:.0f} OD x {spec.disc_thickness:.0f} mm, e={spec.eccentricity} mm, {kw:.0f}x{kh:.0f} keyway",
@@ -279,8 +311,21 @@ def update_v2_bom(bom_path: Path, spec: GearSpec, has_bridge: bool, zero_cnc_cfg
                 old_tot = float(r[5])
                 r[1] = "4"
                 r[5] = f"{2 * old_tot:.2f}"
-                r[7] = "2x 6804-2RS flush at each face of each 40 mm disc (4 total) — self-contained steel inner & outer races, zero needle contact on PA-CF cam sleeve!"
+                r[7] = "2x 6803-2RS flush at each face of each 40 mm disc (4 total; unified with Stage 1!) — enables >=2.50 mm disc walls & zero needle contact on PA-CF!"
                 delta_mass += old_tot
+            out_rows.append(r)
+        elif r[0].startswith("Shaft spacer, ") and bushings:
+            old_m = float(r[5])
+            is_in = "input" in r[0]
+            h_sp = 2.0 if is_in else 9.0
+            sp_mass = round(math.pi * (7.0**2 - 4.06**2) * h_sp * dens / 1000.0, 2)
+            r[2] = mat
+            r[3] = f"Ø8.12 bore x Ø14.0 x {h_sp:.1f} mm"
+            r[4] = f"{sp_mass:.2f}"
+            r[5] = f"{sp_mass:.2f}"
+            r[6] = "make"
+            r[7] = f"Printed zero-support spacer (zero_cnc_spacer_{'input' if is_in else 'output'}.stl) locating Stage 2 cams between 0810 bushing / 6000 bearing inner rings"
+            delta_mass += (sp_mass - old_m)
             out_rows.append(r)
         elif r[0] == "Assembled mass (g)":
             r[1] = f"{float(r[1]) + delta_mass:.1f}"
@@ -293,7 +338,7 @@ def update_v2_bom(bom_path: Path, spec: GearSpec, has_bridge: bool, zero_cnc_cfg
 
 
 def export_v2_interstage_and_options(target_dir: Path, s1: GearSpec, s2: GearSpec, include_stage1_parts: bool = True) -> None:
-    """Export all zero-support V2.1 connection parts, dual output options, calibration fit gauges, and 3 disc tiers."""
+    """Export all zero-support V2.2 connection parts, dual output options, calibration fit gauges, and 3 disc tiers."""
     ip = target_dir / "interstage_parts"
     ip.mkdir(parents=True, exist_ok=True)
 
@@ -309,7 +354,7 @@ def export_v2_interstage_and_options(target_dir: Path, s1: GearSpec, s2: GearSpe
             "interstage_housing_adapter", cq.Color(0.20, 0.48, 0.72, 1.0),
         )
         export_part(
-            flat_on_z0(ic.build_interstage_shaft_coupler(s1, s2, ic.STAGE2_ROT_DEG)),
+            flat_on_z0(ic.build_interstage_shaft_coupler(s1, s2, ic.STAGE2_ROT_DEG, s2_rod_dia=8.0)),
             ip / "interstage_shaft_coupler.step", ip / "interstage_shaft_coupler.stl",
             "interstage_shaft_coupler", cq.Color(0.88, 0.42, 0.14, 1.0),
         )
@@ -379,7 +424,7 @@ def export_v2_interstage_and_options(target_dir: Path, s1: GearSpec, s2: GearSpe
 # INDEPENDENT VERIFICATION SUITE (OCCT STATIC + 0.5° STL MOTION + SENSITIVITY)
 # =============================================================================
 def run_occt_static_check(s1: GearSpec, s2: GearSpec, out_path: Path) -> None:
-    lines = ["V2 Exhaustive OCCT Pairwise Solid Interference Report", "=" * 56, ""]
+    lines = ["V2.2 Exhaustive OCCT Pairwise Solid Interference Report", "=" * 56, ""]
     for opt in ("flange84", "nema23_8mm"):
         assy = ic.build_full_v2_assembly(s1, s2, output_option=opt)
         solids = []
@@ -463,7 +508,7 @@ def run_stl_kinematics_check(v1_dir: Path, s1: GearSpec, s2: GearSpec, out_path:
     Note: cycloidgen defines profile_clearance as RADIAL and hole_clearance as DIAMETRAL (radial = hole_clearance / 2).
     """
     lines = [
-        "V2.1 Exported Disc STL Kinematic Clearance Verification",
+        "V2.2 Exported Disc STL Kinematic Clearance Verification",
         "=" * 58,
         "Method: Direct vertex-to-roller minimum distance on Z=0 exported STL faces",
         "        at 0.5-deg input steps over one full output revolution per stage.",
@@ -580,8 +625,53 @@ def run_sensitivity_analysis(s1: GearSpec, s2: GearSpec, out_csv: Path) -> None:
     print(f"Wrote {out_csv}")
 
 
+def run_disc_wall_check(s1: GearSpec, s2: GearSpec, out_path: Path) -> None:
+    """Exact OCCT midplane BRepExtrema minimum wall thickness check across ALL 4 discs & ALL 3 tiers!
+    Asserts min_outer_wall >= 2.00 mm AND min_inner_wall >= 2.00 mm everywhere (3.3+ perimeters of 0.6 mm nozzle).
+    """
+    lines = [
+        "V2.2 Exact OCCT Midplane Disc Wall Thickness Verification",
+        "=" * 58,
+        "Method: BRepExtrema_DistShapeShape on exact Z = t/2 midplane section wires",
+        "Target: min_outer_web >= 2.00 mm AND min_inner_web >= 2.00 mm on ALL 4 discs!",
+        "",
+    ]
+    for tier, pc, hc in [("tight (0.04/0.08)", 0.04, 0.08), ("standard (0.05/0.10)", 0.05, 0.10), ("loose (0.07/0.14)", 0.07, 0.14)]:
+        lines.append(f"Tier: {tier}")
+        for tag, base_spec in [("Stage 1 (5:1)", s1), ("Stage 2 (8:1)", s2)]:
+            st = base_spec.model_copy(update={"profile_clearance": pc, "hole_clearance": hc})
+            br = seat_bores(st)
+            for idx, hp in enumerate(st.disc_hole_phases, 1):
+                d = disc_solid(st, hp, br.disc)
+                sec = d.section(height=st.disc_thickness / 2.0)
+                wires = sec.wires().vals()
+                rim = bore = None
+                holes = []
+                for w in wires:
+                    bb = w.BoundingBox()
+                    cx, cy = (bb.xmin + bb.xmax) / 2.0, (bb.ymin + bb.ymax) / 2.0
+                    rad = (bb.xmax - bb.xmin) / 2.0
+                    if rad > st.pin_circle_radius * 0.65:
+                        rim = w
+                    elif math.hypot(cx, cy) < 1.0:
+                        bore = w
+                    else:
+                        holes.append(w)
+                ow = min(BRepExtrema_DistShapeShape(h.wrapped, rim.wrapped).Value() for h in holes)
+                iw = min(BRepExtrema_DistShapeShape(h.wrapped, bore.wrapped).Value() for h in holes)
+                hh = min(BRepExtrema_DistShapeShape(holes[i].wrapped, holes[(i + 1) % len(holes)].wrapped).Value() for i in range(len(holes)))
+                assert ow >= 2.00 and iw >= 2.00, f"Thin wall on {tier} {tag} disc_{idx}: ow={ow:.3f}, iw={iw:.3f}"
+                lines.append(
+                    f"  {tag} disc_{idx}: min_outer_web = {ow:.3f} mm, min_inner_web = {iw:.3f} mm, hole_to_hole = {hh:.3f} mm  [PASS]"
+                )
+        lines.append("")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {out_path}")
+
+
 def render_v2_preview(s1: GearSpec, s2: GearSpec) -> None:
-    """Render crisp 4-panel V2 preview showing Option A, Zero-CNC + Bridge internals, Option A close-up, Option B close-up."""
+    """Render crisp 4-panel V2.2 preview showing Option A, DIN 6885-A Keyed Core + Bushings, Option A & Option B."""
     def plot_merged(ax, items):
         all_f, all_c = [], []
         ldir = np.array([0.45, -0.55, 0.70])
@@ -611,7 +701,7 @@ def render_v2_preview(s1: GearSpec, s2: GearSpec) -> None:
     spacer = ic.build_nema23_motor_spacer(s1)
     cots_cpl = ic.build_cots_metal_8to8_coupler(s1)
     adapter = ic.build_interstage_housing_adapter(s1, s2)
-    coupler = ic.build_interstage_shaft_coupler(s1, s2, ic.STAGE2_ROT_DEG)
+    coupler = ic.build_interstage_shaft_coupler(s1, s2, ic.STAGE2_ROT_DEG, s2_rod_dia=8.0)
     frame_a = ic.build_front_frame_plate_nema23(s2)
     flange_a = ic.build_output_arm_flange_84mm(s2)
     face_b = ic.build_nema23_output_faceplate(s2)
@@ -621,11 +711,11 @@ def render_v2_preview(s1: GearSpec, s2: GearSpec) -> None:
     flange_s2 = ic.build_socketed_output_flange(s2, pl2, br2).translate((0, 0, -CARRIER_DROP))
     pins_s2 = ic.build_output_steel_pins(s2, pl2, has_bridge=True)
     bridge_s2 = ic.build_stage2_output_pin_bridge(s2, pl2, br2)
-    zc2 = ic.build_zero_cnc_cam_sleeves(s2, 10.0, -17.0, 103.0, add_journal_collars=False)
+    zc2 = ic.build_zero_cnc_cam_sleeves(s2, 8.0, -17.0, 113.0, add_journal_collars=False, add_6000_bushings=True)
 
     fig = plt.figure(figsize=(16.5, 5.8), dpi=150, facecolor="#0f1419")
 
-    # Panel 1: Full V2 Assembly (Option A: Ø84 Arm Flange, strictly Ø120.0 mm!)
+    # Panel 1: Full V2.2 Assembly (Option A: Ø84 Arm Flange, strictly Ø120.0 mm!)
     ax1 = fig.add_subplot(1, 4, 1, projection="3d", facecolor="#0f1419")
     plot_merged(ax1, [
         (spacer.val(), "#00b4d8", 0.55, 0.45),
@@ -643,25 +733,26 @@ def render_v2_preview(s1: GearSpec, s2: GearSpec) -> None:
         (frame_a.val(), "#00b4d8", 0.65, 0.40),
         (flange_a.val(), "#ff7b00", 0.98, 0.35),
     ])
-    ax1.set_xlim(-66, 66); ax1.set_ylim(-66, 66); ax1.set_zlim(-146, 122)
-    ax1.set_box_aspect((132, 132, 268)); ax1.view_init(elev=14, azim=38); ax1.axis("off")
-    ax1.set_title("V2.1 Zero-CNC · Zero-Drill (OD 120.0)\n0 OCCT Overlaps · True 17.46 N·m", color="white", fontsize=9.6, pad=12)
+    ax1.set_xlim(-66, 66); ax1.set_ylim(-66, 66); ax1.set_zlim(-146, 132)
+    ax1.set_box_aspect((132, 132, 278)); ax1.view_init(elev=14, azim=38); ax1.axis("off")
+    ax1.set_title("V2.2 Zero-Thin-Web · Zero-Drill (OD 120)\nWebs ≥2.15–2.75 mm · True 17.46 N·m", color="white", fontsize=9.2, pad=12)
 
-    # Panel 2: Zero-Drill Keyed Cam Cartridge + Double-Supported Steel Dowel Carrier
+    # Panel 2: Zero-Drill Unified Ø8 Keyed Cam Cartridge + 2x2x18 DIN 6885-A Key + Bridge Core
     ax2 = fig.add_subplot(1, 4, 2, projection="3d", facecolor="#0f1419")
     plot_merged(ax2, [
         (flange_s2.val(), "#1e88e5", 0.95, 0.25),
         (pins_s2.val(), "#d8dee9", 0.98, 0.25),
         (bridge_s2.val(), "#22c55e", 0.96, 0.25),
         (zc2["zero_cnc_steel_rod"].val(), "#f1f5f9", 1.00, 0.20),
+        (zc2["zero_cnc_bushing_input"].val(), "#94a3b8", 1.00, 0.20),
         (zc2["zero_cnc_cam_key"].val(), "#facc15", 1.00, 0.18),
         (zc2["zero_cnc_coupler_key"].val(), "#facc15", 1.00, 0.18),
         (zc2["zero_cnc_cam_1"].val(), "#ff7b00", 0.96, 0.22),
         (zc2["zero_cnc_cam_2"].val(), "#f59e0b", 0.96, 0.22),
     ])
-    ax2.set_xlim(-44, 44); ax2.set_ylim(-44, 44); ax2.set_zlim(-28, 106)
-    ax2.set_box_aspect((88, 88, 134)); ax2.view_init(elev=20, azim=36); ax2.axis("off")
-    ax2.set_title("Zero-Drill DIN 6885 Keyed Core\nØ10 Keyed Rod · 3×3 Keys · 5×Ø8×90", color="white", fontsize=9.3, pad=12)
+    ax2.set_xlim(-44, 44); ax2.set_ylim(-44, 44); ax2.set_zlim(-28, 116)
+    ax2.set_box_aspect((88, 88, 144)); ax2.view_init(elev=20, azim=36); ax2.axis("off")
+    ax2.set_title("DIN 6885-A Unified Ø8 Keyed Core\n2×2×18 Key (3.66 N·m) · 0810 · 6803", color="white", fontsize=9.1, pad=12)
 
     # Panel 3: Output Option A (Ø84 Arm Flange + NEMA 23 Frame Plate, 10 mm Bracket Gap)
     ax3 = fig.add_subplot(1, 4, 3, projection="3d", facecolor="#0f1419")
@@ -693,75 +784,78 @@ def render_v2_preview(s1: GearSpec, s2: GearSpec) -> None:
     out_repo = REPO / "full_40to1_assembly_preview.png"
     plt.savefig(out_repo, dpi=150, facecolor="#0f1419")
     shutil.copy2(out_repo, ART_DIR / "full_40to1_assembly_preview.png")
-    print(f"Rendered updated V2.1 4-panel preview to {out_repo}")
+    print(f"Rendered updated V2.2 4-panel preview to {out_repo}")
 
 
 def main() -> None:
+    sys.stdout.reconfigure(line_buffering=True)
     gen.register_custom_hardware()
+    no_occt = "--no-occt" in sys.argv
+    occt_only = "--occt-only" in sys.argv
 
-    # Reorganize legacy V1 folders cleanly so #1, #2, #3 are V2.1 and #4, #5, #6 are compact 4x10 references
-    renames = [
-        ("01_BEST_4x10_PA-CF", "04_COMPACT_4x10_PA-CF"),
-        ("02_4x10_PET-CF_annealed", "05_COMPACT_4x10_PET-CF_annealed"),
-        ("06_4x10_ABS-CF_budget_reference", "06_COMPACT_4x10_ABS-CF_reference"),
-    ]
-    for old_v1 in ("03_5x8_PA-CF", "04_5x8_PET-CF_annealed", "05_HYBRID_COTS_5to1_Planetary_plus_8to1_PA-CF"):
-        p = REPO / old_v1
-        if p.exists():
-            shutil.rmtree(p)
-    for src_n, dst_n in renames:
-        s_p, d_p = REPO / src_n, REPO / dst_n
-        if s_p.exists() and not d_p.exists():
-            s_p.rename(d_p)
-
-    # 1) Build #1 BEST CHOICE: 01_BEST_V2_5x8_PA-CF (V2.1 Zero-CNC + Zero-Steel-Drilling!)
+    s1_pa = gen.make_v2_s1_5to1("PA-CF (PA6-CF)", 2.2)
+    s2_pa = gen.make_v2_s2_8to1("PA-CF (PA6-CF)")
     v1_dir = REPO / "01_BEST_V2_5x8_PA-CF"
+    v2_dir = REPO / "02_V2_5x8_PET-CF_annealed"
+
+    if occt_only:
+        run_occt_static_check(s1_pa, s2_pa, v1_dir / "inspection/occt_static.txt")
+        shutil.copy2(v1_dir / "inspection/occt_static.txt", v2_dir / "inspection/occt_static.txt")
+        if (LOCAL_MIRROR / "inspection").exists():
+            shutil.copy2(v1_dir / "inspection/occt_static.txt", LOCAL_MIRROR / "inspection/occt_static.txt")
+        print("\n=== V2.2 EXHAUSTIVE OCCT INTERFERENCE CHECK COMPLETE! ===")
+        return
+
+    # 1) Build #1 BEST CHOICE: 01_BEST_V2_5x8_PA-CF (V2.2 Zero-Thin-Webs + DIN 6892 Keyed!)
     if v1_dir.exists():
         shutil.rmtree(v1_dir)
     v1_dir.mkdir(parents=True)
 
-    s1_pa = gen.make_v2_s1_5to1("PA-CF (PA6-CF)", 2.2)
-    s2_pa = gen.make_v2_s2_8to1("PA-CF (PA6-CF)")
+    s1_cfg = (8.0, -15.0, 55.0, True, False)
+    s2_cfg = (8.0, -17.0, 113.0, False, True)
     for tag, spec, has_br, zc_cfg in [
-        ("stage1_5to1", s1_pa, False, (8.0, -15.0, 55.0, True)),
-        ("stage2_8to1", s2_pa, True, (10.0, -17.0, 103.0, False)),
+        ("stage1_5to1", s1_pa, False, s1_cfg),
+        ("stage2_8to1", s2_pa, True, s2_cfg),
     ]:
         a = analyse(spec)
         assert a.report.ok, f"{tag} failed checks: {a.report.errors}"
+        thin_w = [c.code for c in a.report.warnings if "WEB" in c.code or "BEARING_DOES_NOT_FIT" in c.code]
+        assert not thin_w, f"{tag} has unexpected warnings: {thin_w}"
         st_dir = v1_dir / tag
         write_bundle(spec, st_dir)
         gen.save_jsons(spec, st_dir, "pa_cf")
         patch_stage_bundle(st_dir, spec, tag, has_br, zc_cfg)
-        print(f"Exported V2.1 {tag} (0 errors, Cap_clr={spec.output_torque_Nm*(a.contact.pin_safety_factor**2)/a.stiffness.load_concentration_at_capacity:.2f} Nm)")
+        print(f"Exported V2.2 {tag} (0 errors, 0 thin-web warns, Cap_clr={spec.output_torque_Nm*(a.contact.pin_safety_factor**2)/a.stiffness.load_concentration_at_capacity:.2f} Nm)")
 
-    # Export BOTH full connected V2.1 STEP assemblies (Option A & Option B)
+    # Export BOTH full connected V2.2 STEP assemblies (Option A & Option B)
     ic.build_full_v2_assembly(s1_pa, s2_pa, "flange84").export(str(v1_dir / "full_40to1_v2_flange84.step"))
     ic.build_full_v2_assembly(s1_pa, s2_pa, "nema23_8mm").export(str(v1_dir / "full_40to1_v2_nema23_8mm.step"))
-    print(f"Exported V2.1 full STEPs: flange84={(v1_dir/'full_40to1_v2_flange84.step').stat().st_size/1e6:.2f} MB, nema23={(v1_dir/'full_40to1_v2_nema23_8mm.step').stat().st_size/1e6:.2f} MB")
+    print(f"Exported V2.2 full STEPs: flange84={(v1_dir/'full_40to1_v2_flange84.step').stat().st_size/1e6:.2f} MB, nema23={(v1_dir/'full_40to1_v2_nema23_8mm.step').stat().st_size/1e6:.2f} MB")
 
-    # Export V2.1 interstage parts, both output options, fit gauges, and 3 disc tiers
+    # Export V2.2 interstage parts, both output options, fit gauges, and 3 disc tiers
     export_v2_interstage_and_options(v1_dir, s1_pa, s2_pa, include_stage1_parts=True)
 
     # Copy animations to artifact dir for preview artifact
     shutil.copy2(v1_dir / "stage1_5to1/motion.gif", ART_DIR / "stage1_5to1_v2_motion.gif")
     shutil.copy2(v1_dir / "stage2_8to1/motion.gif", ART_DIR / "stage2_8to1_v2_motion.gif")
 
-    # 2) Run full Independent Verification Suite into 01_BEST_V2_5x8_PA-CF/inspection/
+    # 2) Run Independent Verification Suite into 01_BEST_V2_5x8_PA-CF/inspection/
     insp = v1_dir / "inspection"
-    run_occt_static_check(s1_pa, s2_pa, insp / "occt_static.txt")
+    run_disc_wall_check(s1_pa, s2_pa, insp / "disc_walls.txt")
     run_stl_kinematics_check(v1_dir, s1_pa, s2_pa, insp / "stl_kinematics.txt")
     run_sensitivity_analysis(s1_pa, s2_pa, insp / "sensitivity.csv")
+    if not no_occt:
+        run_occt_static_check(s1_pa, s2_pa, insp / "occt_static.txt")
 
-    # 3) Build #2: 02_V2_5x8_PET-CF_annealed (refresh data/PDF/BOM for PET-CF, share exact verified V2.1 CAD!)
-    v2_dir = REPO / "02_V2_5x8_PET-CF_annealed"
+    # 3) Build #2: 02_V2_5x8_PET-CF_annealed (refresh data/PDF/BOM for PET-CF, share exact verified V2.2 CAD!)
     if v2_dir.exists():
         shutil.rmtree(v2_dir)
     shutil.copytree(v1_dir, v2_dir)
     s1_pet = gen.make_v2_s1_5to1("PET-CF (annealed)", 2.2)
     s2_pet = gen.make_v2_s2_8to1("PET-CF (annealed)")
     for tag, spec, has_br, zc_cfg in [
-        ("stage1_5to1", s1_pet, False, (8.0, -15.0, 55.0, True)),
-        ("stage2_8to1", s2_pet, True, (10.0, -17.0, 103.0, False)),
+        ("stage1_5to1", s1_pet, False, s1_cfg),
+        ("stage2_8to1", s2_pet, True, s2_cfg),
     ]:
         st = v2_dir / tag
         for old_j in st.glob("design_*.json"):
@@ -777,6 +871,8 @@ def main() -> None:
         shutil.rmtree(v3_dir)
     v3_dir.mkdir(parents=True)
     shutil.copytree(v1_dir / "stage2_8to1", v3_dir / "stage2_8to1")
+    (v3_dir / "inspection").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(v1_dir / "inspection/disc_walls.txt", v3_dir / "inspection/disc_walls.txt")
     export_v2_interstage_and_options(v3_dir, s1_pa, s2_pa, include_stage1_parts=False)
     print("Built #3: 03_HYBRID_COTS_5to1_Planetary_plus_8to1_V2")
 
@@ -785,9 +881,9 @@ def main() -> None:
         shutil.rmtree(LOCAL_MIRROR)
     shutil.copytree(v1_dir, LOCAL_MIRROR)
 
-    # 5) Render updated 4-panel V2.1 preview
+    # 5) Render updated 4-panel V2.2 preview
     render_v2_preview(s1_pa, s2_pa)
-    print("\n=== V2.1 RELEASE BUILD & INDEPENDENT VERIFICATION COMPLETE! ===")
+    print("\n=== V2.2 RELEASE BUILD COMPLETE! ===")
 
 
 if __name__ == "__main__":

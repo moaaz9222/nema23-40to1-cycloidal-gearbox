@@ -1,0 +1,23 @@
+V2.2 Exact OCCT Midplane Disc Wall Thickness Verification
+==========================================================
+Method: BRepExtrema_DistShapeShape on exact Z = t/2 midplane section wires
+Target: min_outer_web >= 2.00 mm AND min_inner_web >= 2.00 mm on ALL 4 discs!
+
+Tier: tight (0.04/0.08)
+  Stage 1 (5:1) disc_1: min_outer_web = 2.320 mm, min_inner_web = 2.160 mm, hole_to_hole = 8.320 mm  [PASS]
+  Stage 1 (5:1) disc_2: min_outer_web = 2.320 mm, min_inner_web = 2.160 mm, hole_to_hole = 8.320 mm  [PASS]
+  Stage 2 (8:1) disc_1: min_outer_web = 2.520 mm, min_inner_web = 2.760 mm, hole_to_hole = 11.321 mm  [PASS]
+  Stage 2 (8:1) disc_2: min_outer_web = 2.684 mm, min_inner_web = 2.760 mm, hole_to_hole = 11.321 mm  [PASS]
+
+Tier: standard (0.05/0.10)
+  Stage 1 (5:1) disc_1: min_outer_web = 2.300 mm, min_inner_web = 2.150 mm, hole_to_hole = 8.300 mm  [PASS]
+  Stage 1 (5:1) disc_2: min_outer_web = 2.300 mm, min_inner_web = 2.150 mm, hole_to_hole = 8.300 mm  [PASS]
+  Stage 2 (8:1) disc_1: min_outer_web = 2.500 mm, min_inner_web = 2.750 mm, hole_to_hole = 11.301 mm  [PASS]
+  Stage 2 (8:1) disc_2: min_outer_web = 2.664 mm, min_inner_web = 2.750 mm, hole_to_hole = 11.301 mm  [PASS]
+
+Tier: loose (0.07/0.14)
+  Stage 1 (5:1) disc_1: min_outer_web = 2.260 mm, min_inner_web = 2.130 mm, hole_to_hole = 8.260 mm  [PASS]
+  Stage 1 (5:1) disc_2: min_outer_web = 2.260 mm, min_inner_web = 2.130 mm, hole_to_hole = 8.260 mm  [PASS]
+  Stage 2 (8:1) disc_1: min_outer_web = 2.460 mm, min_inner_web = 2.730 mm, hole_to_hole = 11.261 mm  [PASS]
+  Stage 2 (8:1) disc_2: min_outer_web = 2.624 mm, min_inner_web = 2.730 mm, hole_to_hole = 11.261 mm  [PASS]
+
